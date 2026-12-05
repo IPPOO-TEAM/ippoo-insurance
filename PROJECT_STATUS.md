@@ -267,7 +267,14 @@ RESEND_FROM=IPPOO Assurance <no-reply@ippoo.bj>
 TERMII_API_KEY=
 TERMII_SENDER_ID=IPPOO
 
-# Web Push natif (recommandé pour PWA)
+# Push temps réel — Firebase Cloud Messaging (fournisseur principal)
+FCM_SERVICE_ACCOUNT=        # (ou FIREBASE_SERVICE_ACCOUNT)
+FIREBASE_SERVICE_ACCOUNT={"type":"service_account","project_id":"…","private_key":"…","client_email":"…"}
+FIREBASE_WEB_CONFIG={"apiKey":"…","authDomain":"…","projectId":"…","messagingSenderId":"…","appId":"…"}
+FIREBASE_VAPID_KEY=            # Console Firebase → Cloud Messaging → Web Push certificates (clé publique)
+PUBLIC_APP_URL=https://…       # Optionnel — lien ouvert au clic sur la notification
+
+# Web Push natif (repli si FCM absent)
 VAPID_PUBLIC=
 VAPID_PRIVATE=
 VAPID_SUBJECT=mailto:contact@ippoo.bj

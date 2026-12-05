@@ -60,6 +60,11 @@ export interface Profile {
   formule?: string | null;
   documentsDeclares?: string[] | null;
   documentAutre?: string | null;
+  // Grille salariale (§20)
+  salary_range_id?: string | null;
+  daily_contribution?: number | null;
+  cycle_amount?: number | null;
+  card_tier_id?: string | null;
 }
 export interface BillingItem { kind: "insurance" | "account_fee" | "card_fee"; label: string; contractId?: string; perDay?: number; days?: number; amount: number; }
 export interface Billing { items: BillingItem[]; total: number; perInsurance: number; accountFee: number; cardFee: number; activeCount: number; cycle: string; }
@@ -422,6 +427,10 @@ export const api = {
     apiFetch<{ ok: true; suspended: boolean; suspension: { reason: string; by: string; at: string } | null }>(`/admin/member/${uid}/suspend`, {
       method: "POST", body: { suspended, reason: reason ?? "" }, adminToken,
     }),
+  adminSetSalary: (adminToken: string, uid: string, salary_range_id: string) =>
+    apiFetch<{ profile: any; rule: any }>(`/admin/customer/${uid}/salary`, {
+      method: "PATCH", body: { salary_range_id }, adminToken,
+    }),
   adminContracts: (adminToken: string) =>
     apiFetch<{ contracts: (Contract & { userId: string; userEmail: string; userName: string })[] }>("/admin/contracts", { adminToken }),
   adminToggleContractAutoDebit: (adminToken: string, userId: string, contractId: string, enabled: boolean) =>
@@ -702,6 +711,21 @@ export const api = {
   pricing: () => apiFetch<{ pricing: PricingMap }>("/pricing", { silent: true }),
   adminUpdatePricing: (adminToken: string, pricing: PricingMap) =>
     apiFetch<{ ok: true; pricing: PricingMap }>("/admin/pricing", { method: "PUT", body: { pricing }, adminToken }),
+  // ── Grille salariale ─────────────────────────────────────────────────────
+  // GET /salary-rules → liste des tranches actives
+  salaryRules: () =>
+    apiFetch<{ rules: SalaryRule[]; addons: HealthAddonRule[]; cards: CardTier[] }>("/salary-rules", { silent: true }),
+  // POST /contribution/calculate → recalcul serveur (affichage avant inscription)
+  calculateContribution: (salary_range_id: string, addon_types: string[] = []) =>
+    apiFetch<{ quote: ContributionQuote }>("/contribution/calculate", {
+      method: "POST", body: { salary_range_id, addon_types }, silent: true,
+    }),
+  // Admin : mettre à jour la grille (tarifs, compléments)
+  adminUpdateSalaryRules: (adminToken: string, rules: Partial<SalaryRule>[]) =>
+    apiFetch<{ ok: true }>("/admin/salary-rules", { method: "PUT", body: { rules }, adminToken }),
+  adminUpdateHealthAddons: (adminToken: string, addons: Partial<HealthAddonRule>[]) =>
+    apiFetch<{ ok: true }>("/admin/health-addons", { method: "PUT", body: { addons }, adminToken }),
+
   // Health & uptime
   health: () => apiFetch<{
     status: "ok" | "degraded";
@@ -717,6 +741,44 @@ export const api = {
     apiFetch<{ ok: true }>("/push/subscribe", { method: "POST", body: { subscription }, token }),
   pushRemove: (token: string, endpoint: string) =>
     apiFetch<{ ok: true }>("/push/unsubscribe", { method: "POST", body: { endpoint }, token }),
+  // Firebase Cloud Messaging
+  pushConfig: () =>
+    apiFetch<{
+      provider: "fcm" | "vapid" | null;
+      fcm: { config: Record<string, string>; vapidKey: string } | null;
+      vapidPublic: string | null;
+      diag?: {
+        build: string;
+        serviceAccount: { present: boolean; source: string | null; ok: boolean; error: string | null };
+        webConfig: { present: boolean; source: string | null; ok: boolean; error: string | null };
+        vapidKey: { present: boolean; source: string | null; ok: boolean; error: string | null };
+      };
+    }>("/push/config", { silent: true }),
+  pushFcmRegister: (token: string, fcmToken: string, platform: string) =>
+    apiFetch<{ ok: true; devices: number }>("/push/fcm/register", { method: "POST", body: { token: fcmToken, platform }, token }),
+  pushFcmUnregister: (token: string, fcmToken: string) =>
+    apiFetch<{ ok: true }>("/push/fcm/unregister", { method: "POST", body: { token: fcmToken }, token }),
+  pushTest: (token: string, url?: string) =>
+    apiFetch<{ sent: number; failed: number; reason?: string }>("/push/test", { method: "POST", body: { url }, token }),
+  adminPushStatus: (adminToken: string) =>
+    apiFetch<{
+      fcm: {
+        serviceAccount: boolean; serviceAccountEmail: string | null; projectId: string | null;
+        webConfig: boolean; vapidKey: boolean; projectMismatch: boolean; ready: boolean;
+        secrets?: Record<"serviceAccount" | "webConfig" | "vapidKey", { present: boolean; source: string | null; ok: boolean; error: string | null }> & { build: string };
+      };
+      vapid: boolean;
+      devices: { fcm: number; users: number; admins?: number };
+      stats: { sent: number; failed: number; lastSentAt: string | null; lastError: string | null; lastErrorAt: string | null } | null;
+    }>("/admin/push/status", { adminToken }),
+  adminPushTest: (adminToken: string, body: { email?: string; userId?: string; title?: string; body?: string }) =>
+    apiFetch<{ userId: string; sent: number; failed: number; reason?: string }>("/admin/push/test", { method: "POST", body, adminToken }),
+  adminPushRegister: (adminToken: string, fcmToken: string, platform: string) =>
+    apiFetch<{ ok: true; devices: number }>("/admin/push/fcm/register", { method: "POST", body: { token: fcmToken, platform }, adminToken }),
+  adminPushUnregister: (adminToken: string, fcmToken: string) =>
+    apiFetch<{ ok: true }>("/admin/push/fcm/unregister", { method: "POST", body: { token: fcmToken }, adminToken }),
+  adminPushSelfTest: (adminToken: string) =>
+    apiFetch<{ sent: number; failed: number; reason?: string }>("/admin/push/self-test", { method: "POST", adminToken }),
   // Wallet
   walletGoogle: (token: string) =>
     apiFetch<{ saveUrl: string | null; configured: boolean }>("/wallet/google", { token }),
@@ -796,6 +858,60 @@ export interface ProductPricing {
   added?: boolean;      // offre créée depuis l'admin (hors catalogue statique)
 }
 export type PricingMap = Record<string, ProductPricing>;
+
+// ── Types Grille Salariale ─────────────────────────────────────────────────
+
+export interface SalaryRule {
+  id: string;
+  label: string;
+  tranche_min: number;
+  tranche_max: number | null;
+  reference_salary: number;
+  employee_rate: number;
+  employer_rate: number;
+  base_contribution: number;
+  fixed_complement: number;
+  daily_contribution: number;
+  cycle_days: number;
+  cycle_amount: number;
+  active: boolean;
+}
+
+export interface HealthAddonRule {
+  type: "enfant" | "adulte" | "senior";
+  label: string;
+  daily_rate: number;
+  cycle_days: number;
+  cycle_amount: number;
+  active: boolean;
+}
+
+export interface CardTier {
+  id: string;
+  name: string;
+  min_price: number;
+  description: string;
+}
+
+export interface ContributionQuote {
+  salary_range_id: string;
+  label: string;
+  base_contribution: number;
+  fixed_complement: number;
+  daily_contribution: number;
+  cycle_days: number;
+  cycle_amount: number;
+  addons: {
+    type: string;
+    label: string;
+    daily_rate: number;
+    cycle_amount: number;
+  }[];
+  addon_daily_total: number;
+  addon_cycle_total: number;
+  total_daily: number;
+  total_cycle: number;
+}
 
 export interface AdminMember {
   id: string;

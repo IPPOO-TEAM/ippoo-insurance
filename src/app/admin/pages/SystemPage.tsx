@@ -2,16 +2,19 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 import {
   Activity, AlertTriangle, CheckCircle2, Clock, Gauge, KeyRound,
-  Loader2, RefreshCw, ShieldAlert, Trash2, Webhook, X, Zap,
+  Loader2, RefreshCw, ShieldAlert, Trash2, Webhook, X, Zap, BellRing, Send, ExternalLink,
 } from "lucide-react";
 import { useAdminAuth, useAdminData } from "../AdminLayout";
 import { api } from "../../espace-client/api";
 import { RowSkeleton } from "../../espace-client/Skeleton";
 import { formatDate } from "../../espace-client/hooks";
+import { adminPushEnabled, enableAdminPush, disableAdminPush } from "../adminPush";
+import { inCrossOriginFrame, FRAME_PUSH_MESSAGE, openOutsideFrame } from "../../espace-client/push";
 
-type SectionKey = "health" | "webhooks" | "reconcile" | "roles" | "sessions" | "ratelimit" | "incidents" | "chain" | "erase";
+type SectionKey = "health" | "push" | "webhooks" | "reconcile" | "roles" | "sessions" | "ratelimit" | "incidents" | "chain" | "erase";
 const SECTIONS: { key: SectionKey; label: string; icon: any; supOnly?: boolean }[] = [
   { key: "health", label: "Santé système", icon: Activity },
+  { key: "push", label: "Push (FCM)", icon: BellRing },
   { key: "webhooks", label: "Webhooks PSP", icon: Webhook },
   { key: "reconcile", label: "Réconciliation paiements", icon: RefreshCw },
   { key: "sessions", label: "Sessions admin", icon: ShieldAlert },
@@ -51,6 +54,7 @@ export function SystemPage() {
       </nav>
 
       {section === "health" && <HealthSection />}
+      {section === "push" && <PushSection />}
       {section === "webhooks" && <WebhooksSection />}
       {section === "reconcile" && <ReconcileSection />}
       {section === "sessions" && <SessionsSection />}
@@ -111,7 +115,178 @@ function HealthSection() {
 }
 
 function labelFor(k: string) {
-  return ({ resend: "Resend (email)", termii: "Termii (SMS)", vapid: "VAPID (push)", adminTotp: "TOTP admin" } as Record<string, string>)[k] ?? k;
+  return ({ resend: "Resend (email)", termii: "Termii (SMS)", vapid: "VAPID (push, repli)", fcm: "Firebase Cloud Messaging (push)", adminTotp: "TOTP admin" } as Record<string, string>)[k] ?? k;
+}
+
+// Abonnement push de l'appareil courant pour le compte back-office connecté.
+function AdminDevicePush({ onChange }: { onChange: () => void }) {
+  const { session } = useAdminAuth();
+  const [on, setOn] = useState(() => (session ? adminPushEnabled(session.username) : false));
+  const [busy, setBusy] = useState(false);
+  if (!session) return null;
+  const run = async (fn: () => Promise<unknown>, ok: string) => {
+    setBusy(true);
+    try { await fn(); toast.success(ok); onChange(); }
+    catch (err) { toast.error(err instanceof Error ? err.message : "Erreur"); }
+    finally { setOn(adminPushEnabled(session.username)); setBusy(false); }
+  };
+  return (
+    <div className="bg-white rounded-2xl border border-black/5 p-4">
+      <Header title="Cet appareil (back-office)" />
+      <p className="text-[#666] mb-3" style={{ fontSize: "0.8rem" }}>
+        Recevez les alertes back-office (sinistres, KYC, inscriptions, messages) sur ce navigateur pour <b className="text-[#0E1320]">{session.username}</b>.
+      </p>
+      <div className="flex flex-wrap items-center gap-2">
+        <Pill ok={on} okLabel="ACTIVÉ" koLabel="DÉSACTIVÉ" />
+        {on ? (
+          <>
+            <button
+              disabled={busy}
+              onClick={() => run(async () => {
+                const r = await api.adminPushSelfTest(session.token);
+                if (!r.sent) throw new Error("Aucun appareil joignable");
+              }, "Push de test envoyé")}
+              className="ml-auto inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#0E1320] text-white disabled:opacity-50"
+              style={{ fontSize: "0.8rem", fontWeight: 700 }}
+            >
+              {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />} Tester
+            </button>
+            <button
+              disabled={busy}
+              onClick={() => run(() => disableAdminPush(session.token, session.username), "Alertes désactivées sur cet appareil")}
+              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-black/10 text-[#C0263A] disabled:opacity-50"
+              style={{ fontSize: "0.8rem", fontWeight: 700 }}
+            >
+              Désactiver
+            </button>
+          </>
+        ) : inCrossOriginFrame() ? (
+          <>
+            <p className="w-full text-[#666]" style={{ fontSize: "0.78rem" }}>{FRAME_PUSH_MESSAGE}</p>
+            <button
+              onClick={openOutsideFrame}
+              className="ml-auto inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#0E1320] text-white"
+              style={{ fontSize: "0.8rem", fontWeight: 700 }}
+            >
+              <ExternalLink className="w-4 h-4" /> Ouvrir dans un nouvel onglet
+            </button>
+          </>
+        ) : (
+          <button
+            disabled={busy}
+            onClick={() => run(() => enableAdminPush(session.token, session.username), "Alertes activées sur cet appareil")}
+            className="ml-auto inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#FF3B57] text-white disabled:opacity-50"
+            style={{ fontSize: "0.8rem", fontWeight: 700 }}
+          >
+            {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <BellRing className="w-4 h-4" />} Activer sur cet appareil
+          </button>
+        )}
+      </div>
+    </div>
+  );
+}
+
+// ---- Push — Firebase Cloud Messaging ----
+function PushSection() {
+  const q = useAdminData(useCallback((t: string) => api.adminPushStatus(t), []));
+  const { session } = useAdminAuth();
+  const [email, setEmail] = useState("");
+  const [sending, setSending] = useState(false);
+  const d = q.data;
+
+  const sendTest = async () => {
+    if (!session || !email.trim()) return;
+    setSending(true);
+    try {
+      const r = await api.adminPushTest(session.token, { email: email.trim() });
+      if (r.sent > 0) toast.success(`Push délivré sur ${r.sent} appareil${r.sent > 1 ? "s" : ""}`);
+      else toast.error(r.reason === "no-push-provider" ? "Aucun fournisseur push configuré" : "Aucun appareil enregistré pour cet utilisateur");
+      q.reload();
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Erreur");
+    } finally {
+      setSending(false);
+    }
+  };
+
+  if (q.loading && !d) return <RowSkeleton />;
+  if (q.error) return <ErrorCard msg={q.error} reload={q.reload} />;
+  if (!d) return null;
+  const f = d.fcm;
+  return (
+    <div className="space-y-4">
+      <div className="bg-white rounded-2xl border border-black/5 p-4">
+        <Header title="Firebase Cloud Messaging" />
+        <div className="flex items-center gap-3">
+          <Pill ok={f.ready} okLabel="OPÉRATIONNEL" koLabel="INCOMPLET" />
+          <span className="text-[#666]" style={{ fontSize: "0.82rem" }}>
+            Projet <b className="text-[#0E1320]">{f.projectId ?? "—"}</b>
+          </span>
+          <button onClick={q.reload} className="ml-auto text-[#666] hover:text-[#0E1320]" style={{ fontSize: "0.78rem", fontWeight: 700 }}>
+            <RefreshCw className="w-3.5 h-3.5 inline mr-1" /> Rafraîchir
+          </button>
+        </div>
+        {f.projectMismatch && (
+          <p className="mt-3 text-[#C0263A]" style={{ fontSize: "0.8rem", fontWeight: 700 }}>
+            Le compte de service et la config Web pointent vers deux projets Firebase différents.
+          </p>
+        )}
+      </div>
+      <Group title="Secrets Edge Function">
+        {(["serviceAccount", "webConfig", "vapidKey"] as const).map((key) => {
+          const fallback = { serviceAccount: "FCM_SERVICE_ACCOUNT", webConfig: "FCM_WEB_CONFIG", vapidKey: "FCM_VAPID_KEY" }[key];
+          const sd = f.secrets?.[key];
+          const ok = sd ? sd.ok : f[key];
+          return (
+            <KvRow key={key} k={sd?.source ?? fallback} v={
+              <span className="inline-flex flex-col items-end gap-0.5">
+                <Pill ok={ok} okLabel="Valide" koLabel={sd && !sd.present ? "Absent" : "Invalide"} />
+                {sd?.error && sd.present && <span className="text-[#C0263A]" style={{ fontSize: "0.7rem" }}>{sd.error}</span>}
+              </span>
+            } />
+          );
+        })}
+        <KvRow k="Compte de service" v={<span className="text-[#666] break-all">{f.serviceAccountEmail ?? "—"}</span>} />
+        <KvRow k="VAPID natif (repli)" v={<Pill ok={d.vapid} okLabel="Actif" koLabel="Inactif" />} />
+      </Group>
+      <Group title="Parc & envois">
+        <KvRow k="Appareils FCM enregistrés" v={<b>{d.devices.fcm}</b>} />
+        <KvRow k="Utilisateurs joignables" v={<b>{d.devices.users}</b>} />
+        <KvRow k="Appareils back-office" v={<b>{d.devices.admins ?? 0}</b>} />
+        <KvRow k="Push délivrés (cumul)" v={<b className="text-[#16B26A]">{d.stats?.sent ?? 0}</b>} />
+        <KvRow k="Échecs (cumul)" v={<b className={(d.stats?.failed ?? 0) > 0 ? "text-[#FF3B57]" : ""}>{d.stats?.failed ?? 0}</b>} />
+        <KvRow k="Dernier envoi" v={<span className="text-[#666]">{d.stats?.lastSentAt ? formatDate(d.stats.lastSentAt) : "jamais"}</span>} />
+        {d.stats?.lastError && (
+          <KvRow k="Dernière erreur" v={<span className="text-[#C0263A] break-all" style={{ fontSize: "0.75rem" }}>{d.stats.lastError}</span>} />
+        )}
+      </Group>
+      <AdminDevicePush onChange={q.reload} />
+      <div className="bg-white rounded-2xl border border-black/5 p-4">
+        <Header title="Envoyer un push de test" />
+        <div className="flex flex-col sm:flex-row gap-2">
+          <input
+            type="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            placeholder="email@client.com"
+            className="flex-1 px-3 py-2 rounded-xl border border-black/10 outline-none focus:border-[#0E1320]"
+            style={{ fontSize: "0.85rem" }}
+          />
+          <button
+            onClick={sendTest}
+            disabled={sending || !email.trim()}
+            className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-[#0E1320] text-white disabled:opacity-50"
+            style={{ fontSize: "0.82rem", fontWeight: 700 }}
+          >
+            {sending ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />} Envoyer
+          </button>
+        </div>
+        <p className="mt-2 text-[#666]" style={{ fontSize: "0.75rem" }}>
+          L'utilisateur doit avoir activé les notifications dans Paramètres (client) ou Profil (conseiller).
+        </p>
+      </div>
+    </div>
+  );
 }
 
 // ---- D1 — Webhooks PSP ----

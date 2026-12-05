@@ -154,7 +154,9 @@ export function Footer() {
                 <div className="w-8 h-8 rounded-lg bg-white/[0.04] flex items-center justify-center shrink-0 mt-0.5">
                   <Mail className="w-4 h-4 text-ippoo-green/70" />
                 </div>
-                <span className="text-white/45" style={{ fontSize: "0.8125rem", lineHeight: 1.6 }}>contact@ippoo.bj</span>
+                <span className="text-white/45" style={{ fontSize: "0.8125rem", lineHeight: 1.6 }}>
+                ippooz.up.2@gmail.com<br />aptdc.zup2.tdo.limited@gmail.com
+              </span>
               </li>
               <li className="flex items-start gap-3">
                 <div className="w-8 h-8 rounded-lg bg-white/[0.04] flex items-center justify-center shrink-0 mt-0.5">
@@ -197,24 +199,6 @@ export function Footer() {
                 </li>
               ))}
             </ul>
-          </div>
-        </div>
-      </div>
-
-      {/* Regulatory band */}
-      <div className="border-t border-white/[0.06] bg-black/30">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 grid sm:grid-cols-3 gap-4 text-white/40" style={{ fontSize: "0.7rem", lineHeight: 1.6 }}>
-          <div>
-            <p className="text-white/55" style={{ fontWeight: 700 }}>{t.footer.regulated}</p>
-            <p>{t.footer.regulatedText}</p>
-          </div>
-          <div>
-            <p className="text-white/55" style={{ fontWeight: 700 }}>{t.footer.supervision}</p>
-            <p>{t.footer.supervisionText}</p>
-          </div>
-          <div>
-            <p className="text-white/55" style={{ fontWeight: 700 }}>{t.footer.license}</p>
-            <p>{t.footer.licenseText}</p>
           </div>
         </div>
       </div>

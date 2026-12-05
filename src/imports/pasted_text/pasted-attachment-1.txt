@@ -1,0 +1,349 @@
+PRÉCISION FONDAMENTALE — LOGIQUE DE COTISATION GLOBALE IPPOO ET DES COMPLÉMENTS
+
+La grille salariale définie dans le système IPPOO ne doit en aucun cas être interprétée comme une tarification individuelle de chacune des 11 micro-assurances.
+
+La cotisation calculée à partir de la grille salariale constitue une cotisation globale d'adhésion au package IPPOO.
+
+1. UNE SEULE COTISATION POUR L'ENSEMBLE DU PACKAGE
+
+Lorsqu'un adhérent sélectionne sa tranche salariale, le système détermine automatiquement son quota de cotisation.
+
+Cette cotisation donne accès à l'ensemble des 11 micro-assurances et services compris dans le package IPPOO, conformément aux conditions générales de chaque couverture.
+
+Il ne faut donc pas présenter les 11 micro-assurances comme 11 produits que l'utilisateur devrait payer séparément.
+
+La logique est :
+
+1 adhésion
+
+→ 1 cotisation globale déterminée par la grille salariale
+
+→ accès à l'ensemble du package IPPOO
+
+→ 11 micro-assurances/services inclus dans le dispositif.
+
+---
+
+2. EXEMPLE AVEC LE TARIF LE PLUS BAS
+
+Si un adhérent appartient à la tranche correspondant au quota de :
+
+250 FCFA par jour
+
+sur un cycle de :
+
+31 jours
+
+sa cotisation est :
+
+250 × 31 = 7 750 FCFA
+
+Ces 7 750 FCFA ne correspondent pas au prix d'une seule micro-assurance.
+
+Ils correspondent à la cotisation globale d'adhésion au package IPPOO.
+
+L'adhérent bénéficie donc du dispositif global prévu par IPPOO, comprenant les 11 micro-assurances/services concernés.
+
+Il ne doit pas être facturé :
+
+250 FCFA pour la micro-assurance 1,
+
+250 FCFA pour la micro-assurance 2,
+
+250 FCFA pour la micro-assurance 3,
+
+etc.
+
+Cela créerait une multiplication artificielle de la cotisation.
+
+Le principe est :
+
+250 FCFA/jour = cotisation globale du package.
+
+---
+
+3. NE PAS DIVISER LA COTISATION ENTRE LES 11 MICRO-ASSURANCES
+
+Dans l'interface utilisateur, ne pas afficher une tarification du type :
+
+Micro-assurance 1 : X FCFA
+
+Micro-assurance 2 : X FCFA
+
+Micro-assurance 3 : X FCFA
+
+etc.
+
+Les 11 micro-assurances doivent être présentées comme les différentes composantes du package auquel l'adhérent accède grâce à sa cotisation globale.
+
+Les descriptions de chaque micro-assurance doivent être conservées afin que l'utilisateur sache précisément ce qui est couvert.
+
+En revanche, aucun ancien prix individuel ne doit être associé à ces micro-assurances.
+
+---
+
+4. LA COTISATION EST DÉTERMINÉE PAR LE PROFIL DE L'ADHÉRENT
+
+La grille salariale sert à déterminer le niveau de cotisation correspondant au profil économique de l'adhérent.
+
+Lors de son inscription, l'utilisateur renseigne notamment sa situation et sélectionne sa tranche de revenus.
+
+Le système détermine alors automatiquement son quota.
+
+La cotisation représente donc une contribution adaptée au profil économique de l'adhérent tout en donnant accès au package global.
+
+---
+
+5. LES COMPLÉMENTS SONT DES MÉCANISMES DISTINCTS
+
+Les compléments ne doivent pas être confondus avec la cotisation principale.
+
+La cotisation principale :
+
+ouvre l'accès au package global IPPOO.
+
+Les compléments interviennent uniquement dans des situations spécifiques.
+
+Deux mécanismes doivent notamment être prévus :
+
+A. Complément lié à la couverture santé
+
+Lorsqu'un adhérent souhaite ajouter des personnes supplémentaires à sa couverture sanitaire au-delà de la composition familiale de base autorisée.
+
+Dans ce cas, les tarifs complémentaires santé s'appliquent selon la catégorie de la personne ajoutée :
+
+Enfant : 350 FCFA/jour
+
+Adulte : 550 FCFA/jour
+
+Senior : 750 FCFA/jour
+
+Ces montants sont des compléments de couverture santé.
+
+Ils ne remplacent pas et ne modifient pas la cotisation globale principale.
+
+---
+
+6. COMPLÉMENT LIÉ À LA SOUS-ÉVALUATION DU PROFIL
+
+Un second mécanisme de complément doit être prévu lorsqu'une sous-évaluation du profil, de la situation économique ou de l'activité de l'adhérent est constatée.
+
+Le système doit permettre d'identifier une différence entre :
+
+le profil déclaré initialement
+
+et
+
+la situation réelle évaluée par IPPOO.
+
+Cette situation peut notamment concerner :
+
+- le niveau réel de revenus ;
+- l'activité exercée ;
+- le niveau d'activité ;
+- la situation professionnelle ;
+- le profil économique ;
+- tout autre élément permettant d'évaluer correctement le niveau de contribution.
+
+Dans ce cas, le complément ne doit pas être présenté comme une nouvelle micro-assurance.
+
+Il s'agit d'un ajustement de contribution lié au profil de l'adhérent.
+
+---
+
+7. MÉCANISME DE SOUS-ÉVALUATION
+
+Le système doit permettre de conserver :
+
+Profil déclaré
+
+Tranche déclarée
+
+Quota initial
+
+Évaluation du profil
+
+Tranche réévaluée, lorsque nécessaire
+
+Écart constaté
+
+Complément applicable
+
+Motif du complément
+
+Date de l'évaluation
+
+Date d'application
+
+Agent ou système ayant effectué l'évaluation
+
+Statut de l'ajustement
+
+Cette logique doit être historisée.
+
+---
+
+8. NE PAS CONFONDRE LES DEUX TYPES DE COMPLÉMENTS
+
+Le système doit clairement distinguer :
+
+COMPLÉMENT SANTÉ
+
+Ajout d'une personne supplémentaire à la couverture sanitaire.
+
+Exemple :
+
+Enfant supplémentaire → 350 FCFA/jour
+
+Adulte supplémentaire → 550 FCFA/jour
+
+Senior supplémentaire → 750 FCFA/jour
+
+COMPLÉMENT DE PROFIL
+
+Ajustement de la contribution lorsqu'une sous-évaluation du profil, de la situation ou de l'activité de l'adhérent est constatée.
+
+Ces deux mécanismes doivent avoir des enregistrements distincts dans la base de données.
+
+---
+
+9. EXEMPLE DE FONCTIONNEMENT GLOBAL
+
+Un adhérent déclare une situation correspondant à un quota de :
+
+250 FCFA/jour.
+
+Son cycle est de :
+
+31 jours.
+
+Il paie :
+
+7 750 FCFA.
+
+Cette somme lui donne accès au package global IPPOO, comprenant les 11 micro-assurances/services.
+
+Plus tard, il souhaite ajouter un enfant supplémentaire à sa couverture santé.
+
+Un complément santé est alors créé :
+
+350 FCFA/jour
+
+soit :
+
+10 850 FCFA pour 31 jours.
+
+La cotisation principale reste :
+
+250 FCFA/jour.
+
+Le complément santé reste :
+
+350 FCFA/jour.
+
+Les deux éléments doivent être enregistrés séparément.
+
+---
+
+10. AUTRE EXEMPLE — SOUS-ÉVALUATION
+
+Un adhérent déclare initialement une situation correspondant à une certaine tranche salariale.
+
+Son quota est déterminé automatiquement sur cette base.
+
+Après évaluation de son activité ou de sa situation, IPPOO constate que le profil déclaré était sous-évalué.
+
+Le système doit alors pouvoir créer un ajustement complémentaire.
+
+Cet ajustement doit être clairement identifié comme :
+
+Complément d'ajustement du profil
+
+et non comme :
+
+- une nouvelle assurance ;
+- une nouvelle micro-assurance ;
+- une nouvelle carte ;
+- un complément santé.
+
+---
+
+11. AFFICHAGE DANS L'ESPACE ADHÉRENT
+
+L'espace adhérent doit présenter séparément :
+
+MA COTISATION IPPOO
+
+Quota principal
+
+Période
+
+Montant du cycle
+
+Statut
+
+MON PACKAGE
+
+Liste des 11 micro-assurances/services inclus.
+
+MES COMPLÉMENTS SANTÉ
+
+Bénéficiaires supplémentaires
+
+Catégorie
+
+Tarif
+
+Période
+
+Statut
+
+MES AJUSTEMENTS DE PROFIL
+
+Évaluation éventuelle
+
+Motif
+
+Complément appliqué
+
+Période
+
+Statut
+
+Cette présentation permet à l'adhérent de comprendre que sa cotisation principale et ses éventuels compléments répondent à des logiques différentes.
+
+---
+
+12. RÈGLE ABSOLUE
+
+La règle fondamentale à respecter dans toute l'application est :
+
+LA COTISATION ISSUE DE LA GRILLE SALARIALE = COTISATION GLOBALE D'ACCÈS AU PACKAGE IPPOO.
+
+Elle donne accès à l'ensemble des 11 micro-assurances/services inclus dans le package.
+
+Les 11 micro-assurances ne doivent donc pas être facturées individuellement.
+
+Les compléments sont uniquement des mécanismes additionnels et clairement identifiés.
+
+Ils peuvent notamment provenir :
+
+1. de l'ajout de bénéficiaires supplémentaires en santé ;
+
+2. d'un ajustement consécutif à une sous-évaluation du profil, de la situation ou de l'activité de l'adhérent.
+
+Aucun complément ne doit être créé automatiquement sans qu'un motif et une règle correspondante soient identifiés.
+
+Le système doit toujours permettre de distinguer :
+
+COTISATION PRINCIPALE
+
+→ accès au package global IPPOO
+
+COMPLÉMENT SANTÉ
+
+→ ajout de bénéficiaires supplémentaires
+
+COMPLÉMENT DE PROFIL
+
+→ ajustement de la contribution après évaluation du profil ou de l'activité.

@@ -103,10 +103,10 @@ export function usePageMeta({ title, description, image }: Meta) {
     if (document.documentElement.getAttribute("lang") !== "fr") {
       document.documentElement.setAttribute("lang", "fr");
     }
-    setOrCreateMeta("name", "theme-color", "#FFFFFF");
+    setOrCreateMeta("name", "theme-color", "#F85ED9");
     setOrCreateMeta("name", "apple-mobile-web-app-capable", "yes");
-    setOrCreateMeta("name", "apple-mobile-web-app-status-bar-style", "default");
-    setOrCreateMeta("name", "msapplication-navbutton-color", "#FFFFFF");
+    setOrCreateMeta("name", "apple-mobile-web-app-status-bar-style", "black-translucent");
+    setOrCreateMeta("name", "msapplication-navbutton-color", "#F85ED9");
 
     setCanonical();
   }, [title, description, image]);

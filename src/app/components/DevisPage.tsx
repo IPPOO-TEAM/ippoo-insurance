@@ -2,28 +2,22 @@ import { useMemo, useState } from "react";
 import { Link } from "react-router";
 import { motion } from "motion/react";
 import {
-  Calculator, Users, Calendar, CreditCard, CheckCircle2, ArrowRight, Phone, Shield,
+  Calculator, Calendar, CreditCard, CheckCircle2, ArrowRight, Phone, Shield,
   Sparkles, Info, MapPin, Mail, User, Lock, UserPlus, LogIn
 } from "lucide-react";
 import { products } from "../data/products";
-import { usePricing } from "../data/pricing";
 import { usePageMeta } from "../lib/usePageMeta";
 import { useLang } from "../lib/LanguageContext";
 import { isRegistered } from "../lib/auth";
 
-type Periodicite = "mensuelle" | "trimestrielle" | "annuelle";
+type Periodicite = "journalière" | "hebdomadaire" | "mensuelle";
 
 const periodMultiplier: Record<Periodicite, number> = {
+  journalière: 1 / 31,
+  hebdomadaire: 7 / 31,
   mensuelle: 1,
-  trimestrielle: 3,
-  annuelle: 12,
 };
 
-// Extrait la cotisation mensuelle d'une formule (ex: "2 500 FCFA / mois" => 2500)
-function parseCotisation(c: string): number | null {
-  const m = c.replace(/\s/g, "").match(/(\d+)FCFA/);
-  return m ? parseInt(m[1], 10) : null;
-}
 
 export function DevisPage() {
   const { t } = useLang();
@@ -33,34 +27,15 @@ export function DevisPage() {
   });
   const [registered] = useState(() => isRegistered());
   const [productId, setProductId] = useState<string>(products[0].id);
-  const [formuleIdx, setFormuleIdx] = useState<number>(0);
   const [periodicite, setPeriodicite] = useState<Periodicite>("mensuelle");
-  const [nbBeneficiaires, setNbBeneficiaires] = useState<number>(1);
   const [submitted, setSubmitted] = useState(false);
 
-  const { details: allDetails } = usePricing();
   const product = products.find((p) => p.id === productId)!;
-  const details = allDetails[productId];
-  const formule = details?.formules[formuleIdx];
 
-  const cotisationMensuelle = useMemo(() => {
-    if (!formule) return null;
-    // Tarif défini par formule depuis le back office (fallback 15 500 FCFA
-    // si la cotisation n'est pas un montant chiffrable, ex. « sur devis »).
-    void nbBeneficiaires;
-    return parseCotisation(formule.cotisation) ?? 15500;
-  }, [formule, nbBeneficiaires]);
-
-  const total = cotisationMensuelle ? cotisationMensuelle * periodMultiplier[periodicite] : null;
-
-  const remiseAnnuelle = periodicite === "annuelle" ? 0.08 : 0;
-  const totalRemise = total ? Math.round(total * (1 - remiseAnnuelle)) : null;
-  const economie = total && totalRemise ? total - totalRemise : 0;
-
-  const onProductChange = (id: string) => {
-    setProductId(id);
-    setFormuleIdx(0);
-  };
+  const montantBase = useMemo(() => {
+    const daily = 250;
+    return periodicite === "journalière" ? daily : periodicite === "hebdomadaire" ? daily * 7 : daily * 31;
+  }, [periodicite]);
 
   if (!registered) return <DevisAuthGate />;
 
@@ -119,72 +94,17 @@ export function DevisPage() {
               </div>
             </div>
 
-            {/* Step 2: formule */}
-            {details && (
-              <div>
-                <div className="flex items-center gap-3 mb-4">
-                  <div className="w-8 h-8 rounded-xl bg-ippoo-green/10 flex items-center justify-center" style={{ color: "#0B6E4F", fontWeight: 800, fontSize: "0.875rem" }}>2</div>
-                  <h2 style={{ fontSize: "1.125rem", fontWeight: 800 }}>Choisissez votre formule</h2>
-                </div>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  {details.formules.map((f, i) => {
-                    const active = i === formuleIdx;
-                    return (
-                      <button
-                        key={i}
-                        type="button"
-                        onClick={() => setFormuleIdx(i)}
-                        className={`text-left p-4 rounded-xl border transition-all ${active ? "shadow-md" : "border-border/30 hover:border-border/60 bg-white"}`}
-                        style={active ? { borderColor: product.color, backgroundColor: `${product.color}08` } : {}}
-                      >
-                        <div className="flex items-center justify-between mb-1">
-                          <p style={{ fontSize: "0.9375rem", fontWeight: 800 }}>{f.nom}</p>
-                          {f.highlight && (
-                            <span className="px-2 py-0.5 rounded-full" style={{ fontSize: "0.625rem", fontWeight: 700, backgroundColor: product.color, color: "white" }}>Recommandée</span>
-                          )}
-                        </div>
-                        <p style={{ fontSize: "1rem", fontWeight: 800, color: product.color }}>{f.cotisation}</p>
-                        <p className="text-muted-foreground mt-2" style={{ fontSize: "0.8125rem", lineHeight: 1.5 }}>{f.description}</p>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-            )}
-
-            {/* Step 3: bénéficiaires */}
+            {/* Step 2: périodicité */}
             <div>
               <div className="flex items-center gap-3 mb-4">
-                <div className="w-8 h-8 rounded-xl bg-ippoo-green/10 flex items-center justify-center" style={{ color: "#0B6E4F", fontWeight: 800, fontSize: "0.875rem" }}>3</div>
-                <h2 style={{ fontSize: "1.125rem", fontWeight: 800 }}>Bénéficiaires</h2>
-              </div>
-              <div className="flex items-center gap-3">
-                <button type="button" onClick={() => setNbBeneficiaires(Math.max(1, nbBeneficiaires - 1))}
-                  className="w-10 h-10 rounded-xl border border-border/40 hover:border-foreground transition-colors" style={{ fontSize: "1.125rem", fontWeight: 700 }}>−</button>
-                <div className="flex-1 flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#f7f8fa]">
-                  <Users className="w-4 h-4 text-muted-foreground" />
-                  <span style={{ fontSize: "0.9375rem", fontWeight: 700 }}>{nbBeneficiaires} {nbBeneficiaires > 1 ? "personnes" : "personne"}</span>
-                </div>
-                <button type="button" onClick={() => setNbBeneficiaires(Math.min(8, nbBeneficiaires + 1))}
-                  className="w-10 h-10 rounded-xl border border-border/40 hover:border-foreground transition-colors" style={{ fontSize: "1.125rem", fontWeight: 700 }}>+</button>
-              </div>
-              <p className="flex items-start gap-2 mt-3 text-muted-foreground" style={{ fontSize: "0.75rem", lineHeight: 1.6 }}>
-                <Info className="w-3.5 h-3.5 mt-0.5 shrink-0" />
-                Tarif unique IPPOO : 500 FCFA / jour sur 31 jours, quel que soit le nombre de bénéficiaires.
-              </p>
-            </div>
-
-            {/* Step 4: périodicité */}
-            <div>
-              <div className="flex items-center gap-3 mb-4">
-                <div className="w-8 h-8 rounded-xl bg-ippoo-green/10 flex items-center justify-center" style={{ color: "#0B6E4F", fontWeight: 800, fontSize: "0.875rem" }}>4</div>
-                <h2 style={{ fontSize: "1.125rem", fontWeight: 800 }}>Périodicité de paiement</h2>
+                <div className="w-8 h-8 rounded-xl bg-ippoo-green/10 flex items-center justify-center" style={{ color: "#0B6E4F", fontWeight: 800, fontSize: "0.875rem" }}>2</div>
+                <h2 style={{ fontSize: "1.125rem", fontWeight: 800 }}>Fréquence de paiement</h2>
               </div>
               <div className="grid grid-cols-3 gap-2.5">
                 {([
-                  { id: "mensuelle", label: "Mensuelle", sub: "Sans engagement" },
-                  { id: "trimestrielle", label: "Trimestrielle", sub: "Plus pratique" },
-                  { id: "annuelle", label: "Annuelle", sub: "−8 % de remise" },
+                  { id: "journalière", label: "Journalière", sub: "dès 250 FCFA / jour" },
+                  { id: "hebdomadaire", label: "Hebdomadaire", sub: "dès 1 750 FCFA / sem." },
+                  { id: "mensuelle", label: "Mensuelle", sub: "dès 7 750 FCFA / mois" },
                 ] as { id: Periodicite; label: string; sub: string }[]).map((opt) => {
                   const active = opt.id === periodicite;
                   return (
@@ -200,6 +120,10 @@ export function DevisPage() {
                   );
                 })}
               </div>
+              <p className="flex items-start gap-2 mt-3 text-muted-foreground" style={{ fontSize: "0.75rem", lineHeight: 1.6 }}>
+                <Info className="w-3.5 h-3.5 mt-0.5 shrink-0" />
+                Montant indicatif — votre cotisation exacte est établie selon votre tranche de revenus par un conseiller.
+              </p>
             </div>
           </div>
 
@@ -215,35 +139,18 @@ export function DevisPage() {
                   <p className="text-muted-foreground" style={{ fontSize: "0.75rem", textTransform: "uppercase", letterSpacing: "0.06em", fontWeight: 600 }}>Produit</p>
                   <p style={{ fontSize: "0.9375rem", fontWeight: 700 }}>{product.shortName}</p>
                 </div>
-                {formule && (
-                  <div>
-                    <p className="text-muted-foreground" style={{ fontSize: "0.75rem", textTransform: "uppercase", letterSpacing: "0.06em", fontWeight: 600 }}>Formule</p>
-                    <p style={{ fontSize: "0.9375rem", fontWeight: 700 }}>{formule.nom}</p>
-                  </div>
-                )}
                 <div className="border-t border-border/30 pt-4">
-                  {cotisationMensuelle === null ? (
-                    <p className="text-muted-foreground" style={{ fontSize: "0.8125rem" }}>
-                      Cette formule est établie sur devis personnalisé. Un conseiller vous recontactera.
+                  <>
+                    <p className="text-muted-foreground mb-1" style={{ fontSize: "0.75rem", textTransform: "uppercase", letterSpacing: "0.06em", fontWeight: 600 }}>
+                      À partir de ({periodicite})
                     </p>
-                  ) : (
-                    <>
-                      <p className="text-muted-foreground mb-1" style={{ fontSize: "0.75rem", textTransform: "uppercase", letterSpacing: "0.06em", fontWeight: 600 }}>
-                        À payer ({periodicite})
-                      </p>
-                      <p style={{ fontSize: "2rem", fontWeight: 900, color: product.color, letterSpacing: "-0.02em" }}>
-                        {totalRemise?.toLocaleString("fr-FR")} <span style={{ fontSize: "0.875rem", fontWeight: 700 }}>FCFA</span>
-                      </p>
-                      {economie > 0 && (
-                        <p className="mt-1" style={{ fontSize: "0.75rem", fontWeight: 600, color: "#0B6E4F" }}>
-                          Vous économisez {economie.toLocaleString("fr-FR")} FCFA
-                        </p>
-                      )}
-                      <p className="text-muted-foreground mt-2" style={{ fontSize: "0.75rem" }}>
-                        Soit {cotisationMensuelle.toLocaleString("fr-FR")} FCFA / mois équivalent.
-                      </p>
-                    </>
-                  )}
+                    <p style={{ fontSize: "2rem", fontWeight: 900, color: product.color, letterSpacing: "-0.02em" }}>
+                      {montantBase.toLocaleString("fr-FR")} <span style={{ fontSize: "0.875rem", fontWeight: 700 }}>FCFA</span>
+                    </p>
+                    <p className="text-muted-foreground mt-2" style={{ fontSize: "0.75rem" }}>
+                      Montant de départ — affiné par un conseiller selon votre profil.
+                    </p>
+                  </>
                 </div>
                 <div className="flex items-start gap-2 p-3 rounded-xl bg-[#f7f8fa] text-muted-foreground" style={{ fontSize: "0.6875rem", lineHeight: 1.6 }}>
                   <Info className="w-3.5 h-3.5 mt-0.5 shrink-0" />

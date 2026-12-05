@@ -5,7 +5,7 @@ import { useAuth } from "../AuthContext";
 import { useApiData, formatXOF, formatDate } from "../hooks";
 import { api } from "../api";
 import { PromoCarousel } from "../../components/PromoCarousel";
-import { PageHeader, PageBody, Card } from "../AppShell";
+import { PageBody, Card } from "../AppShell";
 
 export function DashboardPage() {
   const { user, session } = useAuth();
@@ -30,38 +30,12 @@ export function DashboardPage() {
   const totalPaid = payments.filter((p) => p.status === "confirme").reduce((s, p) => s + p.amount, 0);
   const meQ = useApiData((t) => api.me(t));
   const profile = meQ.data?.profile;
-  const fullName =
-    [profile?.firstName, profile?.lastName].filter(Boolean).join(" ").trim() ||
-    profile?.name ||
-    (user?.user_metadata?.name as string | undefined) ||
-    user?.email ||
-    "";
-  const name = fullName;
-
   const chartData = buildChart(payments);
   const trend = computeTrend(chartData);
   const activity = buildActivity(contracts, claims, payments);
 
   return (
     <>
-      <PageHeader
-        title={`Bonjour, ${name.split(" ")[0] || ""}`}
-        subtitle={
-          activeContracts.length === 0
-            ? "Aucun contrat actif pour le moment. Souscrivez à une couverture pour démarrer votre protection."
-            : `Vos ${activeContracts.length} contrat${activeContracts.length > 1 ? "s" : ""} actif${activeContracts.length > 1 ? "s" : ""} protègent ${beneficiaries.length + 1} personne${beneficiaries.length ? "s" : ""}${profile?.city ? ` à ${profile.city}` : ""}.`
-        }
-        gradient
-        trailing={
-          <Link
-            to="/espace-client/sinistres"
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-2xl bg-white text-[#0E1320]"
-            style={{ fontSize: "0.78rem", fontWeight: 800 }}
-          >
-            <AlertTriangle className="w-3.5 h-3.5" /> Sinistre
-          </Link>
-        }
-      />
       <PageBody>
         <Link
           to="/espace-client/souscription"
@@ -125,7 +99,7 @@ export function DashboardPage() {
             <div className="rounded-xl bg-[#F5F6FA] p-4">
               <p style={{ fontSize: "0.9rem", fontWeight: 800 }}>Aucun contrat actif</p>
               <p className="text-[#666] mt-1" style={{ fontSize: "0.78rem" }}>
-                Choisissez une couverture parmi nos 8 micro-assurances officielles à 15 500 FCFA / mois.
+                Choisissez une couverture parmi nos 8 micro-assurances officielles à partir de 7 750 FCFA / mois (250 FCFA / jour).
               </p>
               <Link
                 to="/espace-client/souscription"

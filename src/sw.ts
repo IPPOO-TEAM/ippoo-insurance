@@ -102,25 +102,63 @@ type PushPayload = {
   tag?: string;
   icon?: string;
   badge?: string;
+  image?: string;
+  type?: string;
+  id?: string;
 };
 
-self.addEventListener("push", (event: PushEvent) => {
-  let data: PushPayload = {};
+// Normalise les deux formats reçus :
+//  • Web Push VAPID : { title, body, url, tag }
+//  • FCM (data-only) : { data: { title, body, url, tag }, from, fcmMessageId… }
+//    (+ éventuel bloc `notification` si un message a été envoyé depuis la console Firebase)
+function readPushPayload(event: PushEvent): PushPayload {
+  let raw: any = {};
   try {
-    data = event.data ? (event.data.json() as PushPayload) : {};
+    raw = event.data ? event.data.json() : {};
   } catch {
-    try { data = { body: event.data?.text() ?? "" }; } catch { /* noop */ }
+    try { raw = { body: event.data?.text() ?? "" }; } catch { /* noop */ }
   }
+  const data = (raw && typeof raw.data === "object" ? raw.data : raw) ?? {};
+  const notif = (raw && typeof raw.notification === "object" ? raw.notification : {}) ?? {};
+  return {
+    ...data,
+    title: notif.title ?? data.title,
+    body: notif.body ?? data.body,
+    image: notif.image ?? data.image,
+    url: data.url ?? raw?.fcmOptions?.link ?? notif.click_action,
+  };
+}
+
+// Safari (macOS / iOS PWA) révoque l'abonnement si un push n'affiche pas de
+// notification : on y affiche donc toujours la notification système.
+const strictVisibility =
+  /Safari/.test(self.navigator.userAgent) && !/Chrome|Chromium|Android|Edg\//.test(self.navigator.userAgent);
+
+self.addEventListener("push", (event: PushEvent) => {
+  const data = readPushPayload(event);
   const title = data.title || "IPPOO";
-  const options: NotificationOptions = {
+  const options: NotificationOptions & { image?: string; renotify?: boolean; vibrate?: number[] } = {
     body: data.body || "",
     icon: data.icon || "/icon-192.png",
     badge: data.badge || "/icon-192.png",
     tag: data.tag,
     renotify: !!data.tag,
+    vibrate: [60, 40, 120],
+    ...(data.image ? { image: data.image } : {}),
     data: { url: data.url || "/espace-client" },
   };
-  event.waitUntil(self.registration.showNotification(title, options));
+  event.waitUntil(
+    (async () => {
+      // Temps réel au premier plan : si un onglet IPPOO est visible, on lui
+      // relaie l'événement (toast in-app + rafraîchissement des données)
+      // au lieu d'empiler une notification système.
+      const windows = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
+      const visible = windows.filter((w) => w.visibilityState === "visible");
+      for (const w of visible) w.postMessage({ type: "IPPOO_PUSH", payload: { ...data, title } });
+      if (visible.length && !strictVisibility) return;
+      await self.registration.showNotification(title, options);
+    })(),
+  );
 });
 
 self.addEventListener("notificationclick", (event: NotificationEvent) => {
@@ -129,14 +167,25 @@ self.addEventListener("notificationclick", (event: NotificationEvent) => {
   event.waitUntil(
     (async () => {
       const all = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
-      for (const client of all) {
-        const url = new URL(client.url);
-        if (url.pathname.startsWith(targetUrl.split("?")[0])) {
-          await client.focus();
-          return;
-        }
+      // 1) Onglet déjà sur la bonne page → focus.
+      const exact = all.find((c) => new URL(c.url).pathname.startsWith(targetUrl.split("?")[0]));
+      if (exact) { await exact.focus(); return; }
+      // 2) Un onglet de l'app est ouvert → navigation SPA (pas de rechargement).
+      const anyApp = all.find((c) => /\/(espace-client|agent|admin)/.test(new URL(c.url).pathname)) ?? all[0];
+      if (anyApp) {
+        await anyApp.focus();
+        anyApp.postMessage({ type: "IPPOO_NAVIGATE", url: targetUrl });
+        return;
       }
       await self.clients.openWindow(targetUrl);
     })(),
   );
+});
+
+// Rotation de l'abonnement par le navigateur : on prévient l'app pour
+// qu'elle ré-enregistre son token FCM au prochain passage au premier plan.
+self.addEventListener("pushsubscriptionchange", () => {
+  self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((all) => {
+    for (const c of all) c.postMessage({ type: "IPPOO_PUSH_ROTATED" });
+  });
 });

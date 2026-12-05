@@ -44,7 +44,7 @@ export function setupPWA() {
     // iOS standalone meta tags + apple-touch-icon
     const metas: [string, string][] = [
       ["apple-mobile-web-app-capable", "yes"],
-      ["apple-mobile-web-app-status-bar-style", "default"],
+      ["apple-mobile-web-app-status-bar-style", "black-translucent"],
       ["apple-mobile-web-app-title", "IPPOO"],
       ["mobile-web-app-capable", "yes"],
       ["format-detection", "telephone=no"],
@@ -58,7 +58,7 @@ export function setupPWA() {
       }
       m.content = content;
     }
-    setThemeColor("#FFFFFF");
+    setThemeColor("#F85ED9");
 
     let apple = document.querySelector('link[rel="apple-touch-icon"]') as HTMLLinkElement | null;
     if (!apple) {

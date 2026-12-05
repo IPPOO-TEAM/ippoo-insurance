@@ -4,7 +4,7 @@ import { QueryClientProvider } from "@tanstack/react-query";
 import { ScrollToTop } from "../components/ScrollToTop";
 import {
   ShieldAlert, Loader2, LogOut, Eye, EyeOff,
-  LayoutDashboard, FileText, Users, Wallet, MessageCircle, Megaphone, Image as ImageIcon, MapPin, Globe, History, ShieldCheck, Tag,
+  LayoutDashboard, FileText, Users, Wallet, MessageCircle, Megaphone, Image as ImageIcon, MapPin, Globe, History, ShieldCheck, Tag, Settings,
 } from "lucide-react";
 import logoIppoo from "../../imports/Plan_de_travail72-4.png";
 import { Toaster } from "sonner";
@@ -195,7 +195,7 @@ function AdminLogin() {
   );
 }
 
-const ADMIN_NAV: { to: string; label: string; icon: any; end?: boolean }[] = [
+const ADMIN_NAV: { to: string; label: string; icon: any; end?: boolean; supOnly?: boolean }[] = [
   { to: "/admin", end: true, label: "Vue d'ensemble", icon: LayoutDashboard },
   { to: "/admin/sinistres", label: "Sinistres", icon: FileText },
   { to: "/admin/membres", label: "Membres", icon: Users },
@@ -207,9 +207,11 @@ const ADMIN_NAV: { to: string; label: string; icon: any; end?: boolean }[] = [
   { to: "/admin/diffusion", label: "Diffusion", icon: Megaphone },
   { to: "/admin/carrousel", label: "Carrousel", icon: ImageIcon },
   { to: "/admin/tarifs", label: "Tarifs & fiches", icon: Tag },
+  { to: "/admin/grille-salariale", label: "Grille salariale", icon: Tag },
   { to: "/admin/partenaires", label: "Partenaires", icon: MapPin },
   { to: "/admin/contenu", label: "Contenu du site", icon: Globe },
   { to: "/admin/journal", label: "Journal d'activité", icon: History },
+  { to: "/admin/systeme", label: "Système", icon: Settings, supOnly: true },
 ];
 
 function AdminShell() {
@@ -230,7 +232,7 @@ function AdminShell() {
           </div>
         </div>
         <nav className="flex-1 overflow-y-auto py-3 px-2 space-y-0.5">
-          {ADMIN_NAV.map(({ to, end, label, icon: Icon }) => (
+          {ADMIN_NAV.filter((n) => !n.supOnly || session?.role === "superadmin").map(({ to, end, label, icon: Icon }) => (
             <NavLink
               key={to}
               to={to}
@@ -289,7 +291,7 @@ function AdminShell() {
           </button>
         </header>
         <nav className="lg:hidden bg-white border-b border-black/5 px-2 py-2 flex gap-1 overflow-x-auto sticky top-[56px] z-20">
-          {ADMIN_NAV.map(({ to, end, label, icon: Icon }) => (
+          {ADMIN_NAV.filter((n) => !n.supOnly || session?.role === "superadmin").map(({ to, end, label, icon: Icon }) => (
             <NavLink
               key={to}
               to={to}

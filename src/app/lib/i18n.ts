@@ -50,9 +50,6 @@ export interface TStrings {
     tagline: string; tags: string[]; followUs: string;
     productsTitle: string; navigationTitle: string; contactTitle: string; legalTitle: string;
     partnersCta: string;
-    regulated: string; regulatedText: string;
-    supervision: string; supervisionText: string;
-    license: string; licenseText: string;
     copyright: string;
     mentions: string; privacy: string; cgu: string; mediation: string;
     navHome: string; navProducts: string; navCarte: string; navHowItWorks: string;
@@ -163,13 +160,7 @@ const fr: TStrings = {
     followUs: "Suivez-nous",
     productsTitle: "Nos Produits", navigationTitle: "Navigation", contactTitle: "Contact", legalTitle: "Informations légales",
     partnersCta: "Nos points partenaires",
-    regulated: "Entreprise régulée",
-    regulatedText: "Agréée selon le Code des Assurances applicable en République du Bénin.",
-    supervision: "Tutelle",
-    supervisionText: "Autorité de Régulation et de Surveillance des Compagnies d'assurances (ARSC) République du Bénin.",
-    license: "N° agrément",
-    licenseText: "XXXX/MEF/DGTCP/DA IPPOO ASSURANCE SA Capital 1 000 000 000 FCFA RCCM BJ-COT-2023-B-XXXXX.",
-    copyright: "© 2026 IPPOO ASSURANCE SA. Tous droits réservés.",
+    copyright: "© 2026 IPPOO ASSURANCE. Tous droits réservés.",
     mentions: "Mentions légales", privacy: "Politique de confidentialité", cgu: "Conditions d'utilisation", mediation: "Médiation",
     navHome: "Accueil", navProducts: "Nos Produits", navCarte: "Carte IPPOO", navHowItWorks: "Comment ça marche",
     navPartners: "Points partenaires", navFaq: "FAQ", navContact: "Contact",
@@ -338,13 +329,7 @@ const en: TStrings = {
     followUs: "Follow us",
     productsTitle: "Our Products", navigationTitle: "Navigation", contactTitle: "Contact", legalTitle: "Legal information",
     partnersCta: "Our partner locations",
-    regulated: "Regulated company",
-    regulatedText: "Licensed by CIMA Insurance Code in force across 14 West and Central African states.",
-    supervision: "Supervisory authority",
-    supervisionText: "Insurance Companies Regulation and Supervision Authority (ARSC) Republic of Bénin.",
-    license: "License No.",
-    licenseText: "XXXX/MEF/DGTCP/DA IPPOO ASSURANCE SA Capital XOF 1,000,000,000 RCCM BJ-COT-2023-B-XXXXX.",
-    copyright: "© 2026 IPPOO ASSURANCE SA. All rights reserved.",
+    copyright: "© 2026 IPPOO ASSURANCE. All rights reserved.",
     mentions: "Legal notice", privacy: "Privacy policy", cgu: "Terms of use", mediation: "Mediation",
     navHome: "Home", navProducts: "Our Products", navCarte: "IPPOO Card", navHowItWorks: "How it works",
     navPartners: "Partner locations", navFaq: "FAQ", navContact: "Contact",

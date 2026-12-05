@@ -1,12 +1,12 @@
 import { useState, useEffect, type FormEvent } from "react";
-import { Bell, Lock, Globe, Check, BellRing, BellOff, Mail, MessageSquare, Smartphone, Inbox, CalendarClock, Clock, XCircle, RefreshCw, Megaphone, FileText, Wallet, Settings, Gift, Copy, Download, Loader2, Database } from "lucide-react";
+import { Bell, Lock, Globe, Check, BellRing, BellOff, Mail, MessageSquare, Smartphone, Inbox, CalendarClock, Clock, XCircle, RefreshCw, Megaphone, FileText, Wallet, Settings, Gift, Copy, Download, Loader2, Database, ExternalLink } from "lucide-react";
 import type { NotifChannel, NotifPrefs, NotifTypeKey } from "../api";
 import { useAuth } from "../AuthContext";
 import { useApiData } from "../hooks";
 import { api } from "../api";
 import { toast } from "sonner";
 import { useI18n, type Lang } from "../i18n";
-import { pushStatus, isSubscribed, subscribeToPush, unsubscribeFromPush } from "../push";
+import { pushStatus, isSubscribed, subscribeToPush, unsubscribeFromPush, sendTestPush, iosNeedsInstall, FRAME_PUSH_MESSAGE, openOutsideFrame } from "../push";
 
 export function ParametresPage() {
   const { session } = useAuth();
@@ -168,12 +168,28 @@ function Toggle({ label, checked, onChange }: { label: string; checked: boolean;
 
 function PushToggle() {
   const { session } = useAuth();
-  const [state, setState] = useState<"loading" | "off" | "on" | "denied" | "unsupported">("loading");
+  const [state, setState] = useState<"loading" | "off" | "on" | "denied" | "unsupported" | "frame">("loading");
   const [busy, setBusy] = useState(false);
+  const [testing, setTesting] = useState(false);
+
+  async function test() {
+    if (!session?.access_token || testing) return;
+    setTesting(true);
+    try {
+      const r = await sendTestPush(session.access_token);
+      if (r.sent > 0) toast.success(`Notification envoyée (${r.sent} appareil${r.sent > 1 ? "s" : ""})`);
+      else toast.error("Aucun appareil n'a reçu la notification — réactivez le push sur cet appareil");
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Erreur");
+    } finally {
+      setTesting(false);
+    }
+  }
 
   useEffect(() => {
     (async () => {
       const s = await pushStatus();
+      if (s === "frame") return setState("frame");
       if (s === "unsupported") return setState("unsupported");
       if (s === "denied") return setState("denied");
       setState((await isSubscribed()) ? "on" : "off");
@@ -201,10 +217,30 @@ function PushToggle() {
   }
 
   if (state === "loading") return null;
+  if (state === "frame") {
+    return (
+      <div className="py-3">
+        <p className="flex items-start gap-3 t-subhead t-muted">
+          <BellOff className="w-[18px] h-[18px] shrink-0 mt-0.5" /> {FRAME_PUSH_MESSAGE}
+        </p>
+        <button
+          type="button"
+          onClick={openOutsideFrame}
+          className="mt-2 ml-[30px] inline-flex items-center gap-1.5 t-subhead"
+          style={{ color: "var(--accent-primary)", fontWeight: 600 }}
+        >
+          <ExternalLink className="w-4 h-4" /> Ouvrir dans un nouvel onglet
+        </button>
+      </div>
+    );
+  }
   if (state === "unsupported") {
     return (
       <div className="flex items-center gap-3 py-3 t-subhead t-muted">
-        <BellOff className="w-[18px] h-[18px]" /> Push non supporté sur cet appareil
+        <BellOff className="w-[18px] h-[18px]" />
+        {iosNeedsInstall()
+          ? "Sur iPhone, ajoutez IPPOO à l'écran d'accueil pour recevoir les notifications"
+          : "Push non supporté sur cet appareil"}
       </div>
     );
   }
@@ -216,6 +252,7 @@ function PushToggle() {
     );
   }
   return (
+    <div>
     <label className="flex items-center justify-between py-3 cursor-pointer">
       <span className="flex items-center gap-2 t-body" style={{ color: "var(--ippoo-text)" }}>
         <BellRing className="w-[18px] h-[18px]" style={{ color: "var(--accent-primary)" }} />
@@ -242,6 +279,19 @@ function PushToggle() {
         />
       </button>
     </label>
+    {state === "on" && (
+      <button
+        type="button"
+        onClick={test}
+        disabled={testing}
+        className="mb-2 inline-flex items-center gap-1.5 t-subhead disabled:opacity-60"
+        style={{ color: "var(--accent-primary)", fontWeight: 600 }}
+      >
+        {testing ? <Loader2 className="w-4 h-4 animate-spin" /> : <Smartphone className="w-4 h-4" />}
+        Envoyer une notification de test
+      </button>
+    )}
+    </div>
   );
 }
 

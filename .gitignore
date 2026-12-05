@@ -1,0 +1,56 @@
+# ── Dépendances & builds ────────────────────────────────────────────
+node_modules/
+dist/
+dev-dist/
+build/
+coverage/
+.cache/
+.vite/
+vite.config.*.timestamp-*
+*.tsbuildinfo
+
+# ── Secrets : ne jamais versionner ──────────────────────────────────
+# Variables d'environnement (un éventuel .env.example reste versionnable)
+.env
+.env.*
+.env*
+*.env
+!.env.example
+supabase/.env
+supabase/functions/.env
+*.local
+# Fichiers de secrets connus de ce projet (jeton GitHub, export Supabase)
+fiiiche.txt
+ippoo insurance-supabase-data-env.txt
+# Clés privées et comptes de service (Firebase Admin, Google Cloud…)
+*.pem
+*.p12
+*-firebase-adminsdk-*.json
+service-account*.json
+
+# ── Outils locaux ───────────────────────────────────────────────────
+.wrangler/
+supabase/.temp/
+supabase/.branches/
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# ── Archives & journaux ─────────────────────────────────────────────
+ippoo-cloud.bundle
+ippoo-insurance.bundle
+*-debug.log*
+logs/
+*.log
+
+# ── Fichiers temporaires d'agents / Figma Make ──────────────────────
+.claude-replay.*
+.tmp-*
+/.figma/design-context/
+# Platform-managed agentplat state, not project source. In the
+# client-initiated single-repo workspace layout (make's `Path: "."` spec) the
+# repo root IS the workspace root, so these land inside this repo rather than
+# beside it.
+/.plugins/
+/.opencode-skills/

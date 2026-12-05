@@ -11,6 +11,7 @@ import { Toaster } from "sonner";
 import { queryClient } from "../espace-client/queryClient";
 import { api } from "../espace-client/api";
 import { SkeletonStyles } from "../espace-client/Skeleton";
+import { AdminPushBridge } from "./AdminPushBridge";
 
 const STORAGE_KEY = "ippoo:admin:session";
 type AdminSession = { token: string; username: string; role?: "superadmin" | "operator" | "support"; expiresAt: number };
@@ -336,6 +337,7 @@ function AdminShell() {
   return (
     <div className="min-h-screen bg-[#F5F6FA] flex">
       <ScrollToTop />
+      <AdminPushBridge token={session.token} username={session.username} />
       {/* Sidebar */}
       <aside className="hidden lg:flex flex-col w-64 shrink-0 sticky top-0 h-screen bg-[#0E1320] text-white">
         <div className="px-5 py-5 flex items-center gap-3 border-b border-white/10">

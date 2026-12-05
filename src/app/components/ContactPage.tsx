@@ -14,7 +14,8 @@ import heroImg from "../../imports/Black_Girls.jpg";
 const channels = [
   { icon: Phone, label: "Téléphone", value: "+229 01 41 52 10 92", color: "#16B26A", soft: "#DBFBE7" },
   { icon: MessageCircle, label: "WhatsApp", value: "+229 01 41 52 10 92", color: "#16B26A", soft: "#DBFBE7" },
-  { icon: Mail, label: "E-mail", value: "contact@ippoo.bj", color: "#2A6BFF", soft: "#DDE7FF" },
+  { icon: Mail, label: "E-mail (1)", value: "ippooz.up.2@gmail.com", color: "#2A6BFF", soft: "#DDE7FF" },
+  { icon: Mail, label: "E-mail (2)", value: "aptdc.zup2.tdo.limited@gmail.com", color: "#2A6BFF", soft: "#DDE7FF" },
   { icon: MapPin, label: "Adresse", value: "Parakou, Borgou, Bénin", color: "#FF7A00", soft: "#FFE8D1" },
 ];
 

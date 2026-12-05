@@ -5,7 +5,7 @@ import {
 } from "recharts";
 import {
   Users, FileText, Wallet, RefreshCw, Search, X,
-  Megaphone, History, Ban, CheckCircle2, ChevronRight, ListChecks, Image as ImageIcon, Trash2, Plus, Save, MapPin, Globe, MessageCircle, Send, Loader2,
+  Megaphone, History, Ban, CheckCircle2, ChevronRight, ListChecks, Image as ImageIcon, Trash2, Plus, Save, MapPin, Globe, MessageCircle, Send, Loader2, ChevronDown, Banknote,
 } from "lucide-react";
 import { useAdminAuth, useAdminData } from "../AdminLayout";
 import { getSupabase } from "../supabaseClient";
@@ -24,6 +24,8 @@ import { toast } from "sonner";
 import { RowSkeleton } from "../Skeleton";
 import { statusLabel, methodLabel, relationLabel, auditActionLabel, formatMeta } from "../labels";
 import { Modal } from "../Modal";
+import { SALARY_RULES, HEALTH_ADDONS, CARD_TIERS, fmtXOF as salaryFmt } from "../../data/salaryContribution";
+const xofFmt = salaryFmt;
 import { useUrlState } from "../useUrlState";
 import { PromoPreview, defaultPromoSlides } from "../../components/PromoCarousel";
 import { buildPricingDraft, draftToPricingMap, setPricingCache, blankOfferRow, PRODUCT_ICON_NAMES, type PricingDraftRow } from "../../data/pricing";
@@ -1392,6 +1394,8 @@ function MemberDrawer({ uid, onClose }: { uid: string; onClose: () => void }) {
               </div>
             </Section>
 
+            <AdminSalaireSection uid={uid} profile={d.profile} token={session?.token ?? ""} onChanged={() => detailQ.reload()} />
+
             <Section title={`Contrats (${d.contracts.length})`}>
               {d.contracts.length === 0 ? <Empty /> : d.contracts.map((c) => (
                 <div key={c.id} className="flex items-center justify-between py-1.5" style={{ fontSize: "0.82rem" }}>
@@ -1463,6 +1467,92 @@ function MemberDrawer({ uid, onClose }: { uid: string; onClose: () => void }) {
         onClose={() => setSuspendOpen(false)}
         onConfirm={confirmSuspendDrawer}
       />
+    </div>
+  );
+}
+
+function AdminSalaireSection({ uid, profile, token, onChanged }: { uid: string; profile: any; token: string; onChanged: () => void }) {
+  const current = SALARY_RULES.find((r) => r.id === profile?.salary_range_id);
+  const [selected, setSelected] = useState(profile?.salary_range_id ?? "");
+  const [busy, setBusy] = useState(false);
+  const preview = SALARY_RULES.find((r) => r.id === selected);
+
+  async function save() {
+    if (!selected || busy) return;
+    setBusy(true);
+    try {
+      await api.adminSetSalary(token, uid, selected);
+      toast.success("Grille salariale appliquée");
+      onChanged();
+    } catch (e: any) {
+      toast.error(e?.message ?? "Erreur");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  const justifLabels: Record<string, string> = {
+    upload: "Justificatif uploadé par le client",
+    pending: "En attente de validation",
+    agent: "Défini par un agent",
+    admin: "Défini par l'administration",
+  };
+
+  return (
+    <div className="rounded-xl border border-black/8 bg-[#F9FAFC] overflow-hidden">
+      <div className="px-4 py-3 flex items-center gap-2 border-b border-black/5" style={{ background: "rgba(22,178,106,0.06)" }}>
+        <Banknote className="w-4 h-4 text-[#0B6E4F]" />
+        <h3 style={{ fontSize: "0.88rem", fontWeight: 800, color: "#0B6E4F" }}>Grille salariale</h3>
+        {current && <span className="ml-auto px-2 py-0.5 rounded-full bg-[#DBFBE7] text-[#0F7A47]" style={{ fontSize: "0.66rem", fontWeight: 800 }}>Définie</span>}
+      </div>
+      <div className="p-4 space-y-3">
+        {current ? (
+          <div className="text-sm">
+            <p style={{ fontSize: "0.8rem", fontWeight: 700 }}>Tranche active : <span className="font-normal">{current.label}</span></p>
+            <p className="text-[#666]" style={{ fontSize: "0.77rem" }}>{salaryFmt(current.daily_contribution)}/jour · {salaryFmt(current.cycle_amount)}/31 j</p>
+            {profile?.salaryJustifMethod && (
+              <p className="mt-0.5 text-[#999]" style={{ fontSize: "0.72rem" }}>Source : {justifLabels[profile.salaryJustifMethod] ?? profile.salaryJustifMethod}</p>
+            )}
+          </div>
+        ) : (
+          <p className="text-[#999]" style={{ fontSize: "0.8rem" }}>Aucune tranche définie.</p>
+        )}
+
+        <div className="space-y-2">
+          <p style={{ fontSize: "0.75rem", fontWeight: 700 }}>Définir ou modifier la tranche</p>
+          <div className="relative">
+            <select
+              value={selected}
+              onChange={(e) => setSelected(e.target.value)}
+              className="w-full appearance-none px-3 py-2 pr-8 rounded-lg border border-black/10 bg-white"
+              style={{ fontSize: "0.82rem" }}
+            >
+              <option value="">— Choisir une tranche —</option>
+              {SALARY_RULES.map((r) => (
+                <option key={r.id} value={r.id}>{r.label} — {salaryFmt(r.daily_contribution)}/j</option>
+              ))}
+            </select>
+            <ChevronDown className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-[#888]" />
+          </div>
+
+          {preview && selected !== profile?.salary_range_id && (
+            <div className="rounded-lg px-3 py-2 bg-blue-50 border border-blue-200">
+              <p style={{ fontSize: "0.73rem", fontWeight: 700, color: "#1D4ED8" }}>Aperçu : {salaryFmt(preview.daily_contribution)}/j · {salaryFmt(preview.cycle_amount)}/31 j</p>
+            </div>
+          )}
+
+          <button
+            type="button"
+            onClick={save}
+            disabled={!selected || selected === profile?.salary_range_id || busy}
+            className="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-lg text-white disabled:opacity-40"
+            style={{ background: "#0B6E4F", fontSize: "0.8rem", fontWeight: 800 }}
+          >
+            {busy ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <CheckCircle2 className="w-3.5 h-3.5" />}
+            Appliquer
+          </button>
+        </div>
+      </div>
     </div>
   );
 }
@@ -4452,6 +4542,94 @@ export function KycTab() {
             </>
           )}
         </div>
+      </div>
+    </div>
+  );
+}
+
+// ── Onglet Grille Salariale ────────────────────────────────────────────────
+
+export function GrilleSalarialeTab() {
+  const { session } = useAdminAuth();
+  const [saving, setSaving] = useState(false);
+  const [saved, setSaved] = useState(false);
+
+  // Vue lecture seule — la grille est authoritative côté serveur.
+  // L'édition directe sera ajoutée dans une prochaine itération.
+  return (
+    <div className="max-w-5xl mx-auto space-y-8">
+      <header>
+        <h1 className="text-2xl font-bold text-[#0E1320]">Grille salariale</h1>
+        <p className="text-sm text-gray-500 mt-1">
+          Source unique de vérité pour toutes les cotisations. Tout le système (formulaire, souscription, PDF) lit depuis cette grille.
+        </p>
+      </header>
+
+      {/* Grille principale */}
+      <section>
+        <h2 className="text-base font-bold text-gray-700 mb-3">15 tranches de cotisation (§7)</h2>
+        <div className="overflow-x-auto rounded-2xl border border-gray-200">
+          <table className="w-full text-sm">
+            <thead>
+              <tr className="bg-[#0B6E4F] text-white">
+                {["Tranche de revenus", "Réf. (FCFA)", "Complément", "Final/jour", "× 31 jours"].map((h) => (
+                  <th key={h} className="px-4 py-3 text-left font-semibold whitespace-nowrap">{h}</th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {SALARY_RULES.map((r, i) => (
+                <tr key={r.id} className={i % 2 === 0 ? "bg-white" : "bg-gray-50"}>
+                  <td className="px-4 py-2.5 font-medium text-gray-800">{r.label}</td>
+                  <td className="px-4 py-2.5 text-gray-600">{xofFmt(r.base_contribution)}</td>
+                  <td className="px-4 py-2.5 text-gray-600">
+                    {r.fixed_complement > 0 ? <span className="text-[#0B6E4F] font-bold">+{xofFmt(r.fixed_complement)}</span> : "—"}
+                  </td>
+                  <td className="px-4 py-2.5 font-bold text-[#0B6E4F]">{xofFmt(r.daily_contribution)}</td>
+                  <td className="px-4 py-2.5 font-bold text-gray-900">{xofFmt(r.cycle_amount)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <p className="text-xs text-gray-400 mt-2">
+          Règle : cotisation finale = référence + complément (250 FCFA pour les tranches ≥ 100 000 FCFA). Montant cycle = finale × 31.
+        </p>
+      </section>
+
+      {/* Compléments sanitaires */}
+      <section>
+        <h2 className="text-base font-bold text-gray-700 mb-3">Compléments sanitaires (§16)</h2>
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          {HEALTH_ADDONS.map((a) => (
+            <div key={a.type} className="bg-white border border-gray-200 rounded-2xl p-5">
+              <p className="text-sm font-bold text-gray-900 mb-1">{a.label}</p>
+              <p className="text-2xl font-black text-[#0B6E4F]">{xofFmt(a.daily_rate)}<span className="text-sm font-normal text-gray-500">/jour</span></p>
+              <p className="text-sm text-gray-600 mt-1">{xofFmt(a.cycle_amount)} / 31 jours</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* Cartes */}
+      <section>
+        <h2 className="text-base font-bold text-gray-700 mb-3">Cartes IPPOO (§13)</h2>
+        <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
+          {CARD_TIERS.map((c) => (
+            <div key={c.id} className="bg-white border border-gray-200 rounded-2xl p-4 text-center">
+              <p className="text-xs font-bold uppercase tracking-wide text-gray-500 mb-1">{c.name}</p>
+              <p className="text-lg font-black text-[#0B6E4F]">{xofFmt(c.min_price)}</p>
+              <p className="text-xs text-gray-400 mt-1">{c.description}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <div className="p-4 bg-amber-50 border border-amber-200 rounded-2xl text-xs text-amber-800">
+        <strong>Note :</strong> La modification des tarifs est réservée au superadmin via l'API
+        <code className="mx-1 px-1 bg-amber-100 rounded">PUT /admin/salary-rules</code>.
+        Toute modification est historisée dans le journal d'activité. Les anciennes transactions conservent
+        le tarif en vigueur au moment du paiement (snapshot immutable).
       </div>
     </div>
   );

@@ -22,7 +22,7 @@ export function DbHealthWidget() {
   }
   useEffect(() => { load(); }, [session?.token]);
 
-  const okInstance = !!data?.instance && data.instance.includes("ippoo-aptdc.com");
+  const okInstance = !!data?.instance && data.instance.includes("fjxflzkqgyriebzegyyn");
 
   return (
     <section className="rounded-2xl overflow-hidden mb-4 bg-white" style={{ border: "1px solid var(--line-hairline)" }}>

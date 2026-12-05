@@ -12,6 +12,33 @@ import { LanguageSwitcher } from "./LanguageSwitcher";
 import { useLang } from "../lib/LanguageContext";
 import { ImageWithFallback } from "./figma/ImageWithFallback";
 import logoIppoo from "../../imports/insurance_fav.jpg";
+import headerBgImg from "../../imports/INSURANCE.png";
+
+// Palette du header (style de référence) : bande pleine largeur en couleur
+// pleine + filigrane 4 % + liserés blancs haut/bas.
+const HEADER_BG = "#F85ED9";
+
+/** Signature de la marque, reprise sous le logo de chaque header IPPOO. */
+const BRAND_SIGNATURE = "by APTDC-Z-UP.2/TDO";
+
+/** Logo du header et sa signature APTDC, posés dans le bloc blanc. */
+function HeaderBrand() {
+  return (
+    <span className="flex flex-col items-end gap-[3px] sm:gap-1">
+      <ImageWithFallback
+        src={logoIppoo}
+        alt="IPPOO ASSURANCE"
+        className="h-[16px] sm:h-[21px] lg:h-[36px] w-auto max-w-[145px] sm:max-w-[188px] lg:max-w-none object-contain"
+      />
+      <span
+        className="text-[9px] sm:text-[10px] leading-none tracking-[0.08em] text-[#6E685F] whitespace-nowrap"
+        style={{ fontFamily: "var(--ff-mono)" }}
+      >
+        {BRAND_SIGNATURE}
+      </span>
+    </span>
+  );
+}
 
 const navIcons = { Home, CreditCard, Sparkles, MapPin, Info, AlertTriangle, HelpCircle };
 
@@ -79,51 +106,69 @@ export function Header({ appMode = false, userName, onLogout }: HeaderProps = {}
   return (
     <>
     <div
-      className={
-        appMode
-          ? "fixed top-0 left-0 right-0 z-50"
-          : "sticky top-2 sm:top-3 z-50 px-2 sm:px-3 lg:px-4"
-      }
+      className={appMode ? "fixed top-0 left-0 right-0 z-50" : "sticky top-0 z-50"}
       style={appMode ? { paddingTop: "env(safe-area-inset-top, 0px)" } : undefined}
     >
       <header
-        className={`${appMode ? "w-full" : "max-w-7xl mx-auto rounded-2xl sm:rounded-3xl"} transition-all duration-500 ${
-          appMode
-            ? "bg-white/95 backdrop-blur-xl border-b border-black/[0.06] shadow-[0_4px_18px_-12px_rgba(0,0,0,0.18)]"
-            : scrolled
-            ? "bg-white/85 backdrop-blur-xl shadow-[0_18px_50px_-20px_rgba(0,0,0,0.22)] border border-black/[0.05]"
-            : "bg-white/95 backdrop-blur-md shadow-[0_8px_30px_-18px_rgba(0,0,0,0.15)] border border-black/[0.04]"
+        className={`w-full relative transition-shadow duration-500 ${
+          scrolled ? "shadow-[0_10px_30px_-18px_rgba(0,0,0,0.35)]" : ""
         }`}
+        style={{
+          backgroundColor: HEADER_BG,
+          borderBottom: "none",
+          isolation: "isolate",
+          "--ipk-surface": "rgba(255,255,255,0.18)",
+          "--ipk-text": "#ffffff",
+          "--ipk-border": "rgba(255,255,255,0.30)",
+        } as React.CSSProperties}
       >
-        <div className="px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-16 lg:h-[4.75rem] gap-4">
-          {/* Logo */}
+        {/* Filigrane du header — motif en fond, 4 % d'opacité */}
+        <div
+          aria-hidden
+          style={{
+            position: "absolute",
+            inset: 0,
+            backgroundImage: `url(${headerBgImg})`,
+            backgroundSize: "cover",
+            backgroundRepeat: "no-repeat",
+            backgroundPosition: "center center",
+            opacity: 0.04,
+            pointerEvents: "none",
+            zIndex: 0,
+            mixBlendMode: "multiply",
+          }}
+        />
+        {/* Espace vide + bande blanche pleine largeur en haut */}
+        <div style={{ height: 5 }} />
+        <div style={{ height: 6, backgroundColor: "#ffffff" }} />
+        <div className="relative z-[1] max-w-7xl mx-auto px-3 sm:px-4 lg:px-8">
+        <div className="flex items-center justify-between h-14 lg:h-16 gap-4">
+          {/* Logo — bloc blanc pur */}
           {appMode ? (
-            <div className="flex items-center shrink-0 select-none" aria-label="IPPOO ASSURANCE">
-              <ImageWithFallback
-                src={logoIppoo}
-                alt="IPPOO ASSURANCE"
-                className="h-8 sm:h-10 lg:h-12 w-auto max-w-[180px] sm:max-w-[240px] lg:max-w-none object-contain"
-              />
+            <div
+              className="flex items-center shrink-0 select-none bg-white rounded-xl px-2.5 py-2 sm:py-2.5 lg:py-1 shadow-[0_2px_12px_-4px_rgba(0,0,0,0.18)]"
+              aria-label={`IPPOO ASSURANCE ${BRAND_SIGNATURE}`}
+            >
+              <HeaderBrand />
             </div>
           ) : (
-            <Link to="/" className="flex items-center shrink-0 group" aria-label="IPPOO ASSURANCE Accueil">
-              <ImageWithFallback
-                src={logoIppoo}
-                alt="IPPOO ASSURANCE"
-                className="h-8 sm:h-10 lg:h-12 w-auto max-w-[180px] sm:max-w-[240px] lg:max-w-none object-contain transition-transform group-hover:scale-[1.04]"
-              />
+            <Link
+              to="/"
+              className="flex items-center shrink-0 group bg-white rounded-xl px-2.5 py-2 sm:py-2.5 lg:py-1 shadow-[0_2px_12px_-4px_rgba(0,0,0,0.18)] hover:scale-[1.03] transition-transform"
+              aria-label={`IPPOO ASSURANCE ${BRAND_SIGNATURE} · Accueil`}
+            >
+              <HeaderBrand />
             </Link>
           )}
 
           {/* Desktop Navigation pill */}
-          <nav className="hidden lg:flex items-center bg-[#F4F2EE]/70 backdrop-blur rounded-full p-1 border border-black/[0.04]">
+          <nav className="hidden lg:flex items-center bg-[var(--ipk-surface)] backdrop-blur rounded-full p-1 border border-[var(--ipk-border)]">
             {primaryDesktop.map((link) => (
               <Link
                 key={link.path}
                 to={link.path}
                 className={`relative px-3.5 py-2 rounded-full transition-colors duration-200 whitespace-nowrap ${
-                  isActive(link.path) ? "text-white" : "text-[#3a3a3a] hover:text-black"
+                  isActive(link.path) ? "text-white" : "text-[var(--ipk-text)] hover:text-white/80"
                 }`}
                 style={{ fontSize: "0.8125rem", fontWeight: 600 }}
               >
@@ -148,7 +193,7 @@ export function Header({ appMode = false, userName, onLogout }: HeaderProps = {}
               <Link
                 to="/produits"
                 className={`relative px-3.5 py-2 rounded-full transition-colors duration-200 inline-flex items-center gap-1.5 whitespace-nowrap ${
-                  onProducts ? "text-white" : "text-[#3a3a3a] hover:text-black"
+                  onProducts ? "text-white" : "text-[var(--ipk-text)] hover:text-white/80"
                 }`}
                 style={{ fontSize: "0.8125rem", fontWeight: 600 }}
               >
@@ -275,7 +320,7 @@ export function Header({ appMode = false, userName, onLogout }: HeaderProps = {}
             <Link
               to="/sinistre"
               className={`relative px-3.5 py-2 rounded-full transition-colors duration-200 whitespace-nowrap inline-flex items-center gap-1.5 ${
-                isActive("/sinistre") ? "text-white" : "text-[#3a3a3a] hover:text-black"
+                isActive("/sinistre") ? "text-white" : "text-[var(--ipk-text)] hover:text-white/80"
               }`}
               style={{ fontSize: "0.8125rem", fontWeight: 600 }}
             >
@@ -300,14 +345,14 @@ export function Header({ appMode = false, userName, onLogout }: HeaderProps = {}
             <a
               href="tel:+22901415210092"
               title="Appeler IPPOO"
-              className="inline-flex items-center justify-center w-10 h-10 rounded-xl bg-[#F4F2EE] hover:bg-[#0B6E4F] text-[#0B6E4F] hover:text-white transition-colors"
+              className="inline-flex items-center justify-center w-10 h-10 rounded-xl bg-white/20 hover:bg-white/35 text-white transition-colors"
             >
               <Phone className="w-4 h-4" />
             </a>
             {appMode ? (
               <>
                 {userName && (
-                  <span className="hidden xl:inline-flex items-center px-3 py-2 rounded-xl bg-[#F4F2EE] text-[#1a1a1a] max-w-[10rem] truncate" style={{ fontSize: "0.8125rem", fontWeight: 700 }}>
+                  <span className="hidden xl:inline-flex items-center px-3 py-2 rounded-xl bg-white/20 text-white max-w-[10rem] truncate" style={{ fontSize: "0.8125rem", fontWeight: 700 }}>
                     {userName}
                   </span>
                 )}
@@ -323,14 +368,14 @@ export function Header({ appMode = false, userName, onLogout }: HeaderProps = {}
               <>
                 <Link
                   to="/espace-client/connexion"
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-[#0B6E4F] hover:bg-[#E8F8EF] transition-colors"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-white hover:bg-white/20 transition-colors"
                   style={{ fontSize: "0.8125rem", fontWeight: 700 }}
                 >
                   <LogIn className="w-3.5 h-3.5" /> {t.nav.signin}
                 </Link>
                 <Link
                   to="/espace-client/inscription"
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#0B6E4F]/10 text-[#0B6E4F] hover:bg-[#0B6E4F]/15 transition-colors"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/20 text-white hover:bg-white/30 transition-colors"
                   style={{ fontSize: "0.8125rem", fontWeight: 700 }}
                 >
                   <UserPlus className="w-3.5 h-3.5" /> {t.nav.signup}
@@ -352,7 +397,7 @@ export function Header({ appMode = false, userName, onLogout }: HeaderProps = {}
             {appMode ? (
               <Link
                 to="/espace-client/notifications"
-                className="inline-flex items-center justify-center w-10 h-10 rounded-xl bg-[#F4F2EE] text-[#0B6E4F]"
+                className="inline-flex items-center justify-center w-10 h-10 rounded-xl bg-white/20 text-white"
                 aria-label="Notifications"
               >
                 <Bell className="w-4 h-4" />
@@ -369,13 +414,16 @@ export function Header({ appMode = false, userName, onLogout }: HeaderProps = {}
             <button
               onClick={() => setMobileOpen(true)}
               aria-label={t.nav.openMenu}
-              className="p-2 rounded-xl bg-[#F4F2EE] hover:bg-black/5 transition-colors"
+              className="p-2 rounded-xl bg-white/20 hover:bg-white/35 text-white transition-colors"
             >
               <Menu className="w-5 h-5" />
             </button>
           </div>
         </div>
       </div>
+        {/* Bande blanche pleine largeur + espace vide en bas */}
+        <div style={{ height: 6, backgroundColor: "#ffffff" }} />
+        <div style={{ height: 5 }} />
       </header>
     </div>
 

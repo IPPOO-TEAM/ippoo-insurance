@@ -16,6 +16,7 @@ import { Header } from "../components/Header";
 import { ScrollToTop } from "../components/ScrollToTop";
 import { ToastNavigator } from "./toast";
 import { NotificationsRealtime } from "./NotificationsRealtime";
+import { PushBridge } from "./PushBridge";
 import { OfflineBanner } from "./components/OfflineBanner";
 import { ReConsentGate } from "./ReConsentGate";
 import { WhatsAppButton } from "../components/WhatsAppButton";
@@ -117,6 +118,7 @@ function ProtectedShell() {
       <ScrollToTop />
       <ToastNavigator />
       <NotificationsRealtime />
+      <PushBridge promptClassName="left-3 right-3 bottom-[calc(var(--nav-bottom-h)+env(safe-area-inset-bottom,0px)+12px)] sm:left-auto sm:right-4 lg:bottom-6" />
       <OfflineBanner />
       <ReConsentGate />
       <Header appMode userName={userName} onLogout={onLogout} />

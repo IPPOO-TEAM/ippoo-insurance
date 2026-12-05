@@ -52,7 +52,7 @@ const PHASES: Phase[] = [
     id: "metiers",
     eyebrow: "Vos métiers",
     title: "Une couverture pour votre quotidien",
-    desc: "Coiffeuses, mécaniciens, commerçantes, taxi-motos : 11 offres adaptées, dès 500 FCFA / jour.",
+    desc: "Coiffeuses, mécaniciens, commerçantes, taxi-motos : 11 offres adaptées, à partir de 250 FCFA / jour.",
     icon: Briefcase,
     accent: "#FF7A00",
     tint: "rgba(255,122,0,0.20)",

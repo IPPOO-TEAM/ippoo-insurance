@@ -1,0 +1,508 @@
+SPÉCIFICATIONS — VOLET SANTÉ IPPOO
+
+1. Principe de la couverture santé
+
+Le volet santé d'IPPOO doit fonctionner comme une couverture familiale intégrée à l'adhésion principale.
+
+Lorsqu'un adhérent souscrit à son abonnement IPPOO et règle sa cotisation correspondant à sa grille salariale, la couverture sanitaire de base est automatiquement incluse.
+
+Il ne doit donc pas être demandé à l'adhérent de souscrire séparément à la couverture santé de base.
+
+La cotisation principale ouvre automatiquement son droit à la couverture sanitaire selon les conditions prévues par IPPOO.
+
+Le système doit clairement distinguer :
+
+- la couverture sanitaire de base incluse dans l'adhésion ;
+- les personnes couvertes dans le noyau familial de base ;
+- les bénéficiaires supplémentaires ;
+- les compléments de cotisation liés uniquement aux bénéficiaires supplémentaires.
+
+---
+
+2. Couverture sanitaire familiale de base
+
+La couverture sanitaire de base doit permettre à l'adhérent de constituer un noyau familial couvert.
+
+Le principe est :
+
+L'adhérent + son conjoint + deux enfants
+
+OU
+
+L'adhérent + son conjoint + un enfant + un membre familial éligible.
+
+Le membre familial éligible peut être, selon les règles définies par IPPOO :
+
+- son père ;
+- sa mère ;
+- son frère.
+
+Le système doit donc permettre à l'adhérent de déclarer les personnes qui composent sa couverture familiale de base.
+
+Configuration familiale 1
+
+- Titulaire
+- Conjoint
+- Enfant 1
+- Enfant 2
+
+Configuration familiale 2
+
+- Titulaire
+- Conjoint
+- Enfant
+- Parent ou membre familial éligible
+
+Le système doit empêcher l'utilisateur de dépasser la composition autorisée dans la couverture de base sans passer par le mécanisme de complément sanitaire.
+
+---
+
+3. Déclaration des bénéficiaires
+
+Après activation de sa couverture santé, l'adhérent doit pouvoir accéder à un espace :
+
+« Ma couverture santé »
+
+Cet espace doit lui permettre de renseigner les bénéficiaires couverts.
+
+Pour chaque personne, le système doit demander les informations nécessaires à son identification et à sa prise en charge.
+
+Notamment :
+
+- nom ;
+- prénom ;
+- date de naissance ;
+- sexe ;
+- lien avec l'adhérent ;
+- catégorie du bénéficiaire ;
+- informations d'identification nécessaires ;
+- pièces justificatives lorsque nécessaires.
+
+Le système doit identifier chaque personne comme :
+
+Titulaire
+
+Bénéficiaire de base
+
+ou
+
+Bénéficiaire complémentaire
+
+---
+
+4. Noyau familial de base
+
+Le noyau familial de base ne génère pas de cotisation supplémentaire individuelle.
+
+Une fois la cotisation principale de l'adhérent activée, les personnes entrant dans la composition familiale autorisée sont rattachées à sa couverture sanitaire de base.
+
+Par conséquent :
+
+la cotisation principale couvre le titulaire et la composition familiale de base autorisée.
+
+Il ne faut pas facturer séparément le conjoint ou les enfants qui entrent dans cette composition de base.
+
+---
+
+5. Dépassement de la couverture familiale de base
+
+Lorsqu'un adhérent souhaite couvrir une personne supplémentaire au-delà de la composition familiale autorisée, le système doit automatiquement basculer vers le mécanisme :
+
+« Ajouter un bénéficiaire complémentaire »
+
+Cette personne ne doit pas être ajoutée gratuitement au noyau de base.
+
+Une cotisation complémentaire doit être appliquée.
+
+Le complément concerne exclusivement la couverture sanitaire.
+
+Il ne modifie pas la cotisation principale de l'adhérent.
+
+---
+
+6. Catégories de bénéficiaires complémentaires
+
+Lors de l'ajout d'une personne supplémentaire, le système doit demander sa catégorie.
+
+Trois catégories doivent être disponibles :
+
+ENFANT
+
+Tarif :
+
+350 FCFA par jour
+
+Sur un cycle de 31 jours :
+
+350 × 31 = 10 850 FCFA
+
+ADULTE
+
+Tarif :
+
+550 FCFA par jour
+
+Sur un cycle de 31 jours :
+
+550 × 31 = 17 050 FCFA
+
+SENIOR
+
+Tarif :
+
+750 FCFA par jour
+
+Sur un cycle de 31 jours :
+
+750 × 31 = 23 250 FCFA
+
+---
+
+7. Calcul automatique du complément
+
+L'adhérent ne doit jamais saisir lui-même le montant du complément.
+
+Il sélectionne uniquement la catégorie du bénéficiaire.
+
+Exemple :
+
+Catégorie : Enfant
+
+Le système affiche automatiquement :
+
+350 FCFA / jour
+
+10 850 FCFA / 31 jours
+
+Même logique pour :
+
+Adulte → 550 FCFA / jour
+
+Senior → 750 FCFA / jour
+
+---
+
+8. Plusieurs bénéficiaires complémentaires
+
+L'adhérent doit pouvoir ajouter plusieurs personnes supplémentaires.
+
+Chaque personne doit avoir son propre enregistrement et son propre tarif.
+
+Exemple :
+
+- Enfant complémentaire : 350 FCFA/jour
+- Adulte complémentaire : 550 FCFA/jour
+- Senior complémentaire : 750 FCFA/jour
+
+Le système calcule :
+
+350 + 550 + 750 = 1 650 FCFA/jour
+
+Sur 31 jours :
+
+1 650 × 31 = 51 150 FCFA
+
+Cependant, les bénéficiaires doivent rester enregistrés individuellement afin de pouvoir suivre précisément leur couverture.
+
+---
+
+9. Séparation entre cotisation principale et complément santé
+
+Cette distinction est obligatoire.
+
+Exemple :
+
+Un adhérent possède une cotisation principale de :
+
+950 FCFA/jour
+
+Il ajoute un enfant supplémentaire :
+
+350 FCFA/jour
+
+Le système doit présenter :
+
+Cotisation principale : 950 FCFA/jour
+
+Complément santé — enfant : 350 FCFA/jour
+
+Total : 1 300 FCFA/jour
+
+Les deux montants doivent rester séparés dans la base de données.
+
+Le complément ne doit jamais être incorporé définitivement à la cotisation principale.
+
+---
+
+10. Cycle de couverture
+
+La couverture fonctionne sur un cycle de :
+
+31 jours.
+
+Le système doit enregistrer pour chaque couverture :
+
+- date de début ;
+- date d'activation ;
+- date d'expiration ;
+- statut ;
+- période couverte ;
+- paiement associé ;
+- renouvellement.
+
+Pour un bénéficiaire complémentaire, les mêmes informations doivent être conservées indépendamment.
+
+---
+
+11. Gestion de l'activation
+
+Une couverture ne doit être considérée comme active qu'après validation du paiement correspondant.
+
+Pour la couverture de base :
+
+Paiement de l'adhésion → activation de la couverture santé de base.
+
+Pour un bénéficiaire supplémentaire :
+
+Paiement du complément → activation de la couverture du bénéficiaire complémentaire.
+
+Le système doit donc pouvoir avoir :
+
+- un titulaire actif ;
+- des bénéficiaires de base actifs ;
+- certains bénéficiaires complémentaires actifs ;
+- certains bénéficiaires complémentaires expirés.
+
+---
+
+12. Gestion des bénéficiaires
+
+Dans l'espace Ma couverture santé, afficher une fiche synthétique :
+
+Titulaire
+
+Nom du titulaire
+
+Statut : ACTIF
+
+Couverture familiale de base
+
+Conjoint — ACTIF
+
+Enfant 1 — ACTIF
+
+Enfant 2 — ACTIF
+
+Compléments santé
+
+Enfant supplémentaire — ACTIF
+
+Adulte supplémentaire — ACTIF
+
+Chaque bénéficiaire doit afficher :
+
+- nom ;
+- catégorie ;
+- lien familial ;
+- statut ;
+- date de début ;
+- date d'expiration.
+
+---
+
+13. Ajout d'un bénéficiaire complémentaire
+
+Le parcours doit être simple :
+
+Ma couverture santé
+
+→ Ajouter un bénéficiaire
+
+→ choisir la catégorie :
+
+Enfant / Adulte / Senior
+
+→ renseigner l'identité
+
+→ afficher automatiquement le tarif
+
+→ afficher la période de 31 jours
+
+→ afficher le montant
+
+→ confirmer
+
+→ procéder au paiement
+
+→ activer le bénéficiaire après confirmation du paiement.
+
+---
+
+14. Renouvellement
+
+À l'approche de l'expiration de la couverture, le système doit permettre le renouvellement.
+
+Pour la couverture principale :
+
+renouveler la couverture de base.
+
+Pour les bénéficiaires complémentaires :
+
+renouveler individuellement leurs compléments.
+
+Le système doit conserver l'historique de chaque période.
+
+---
+
+15. PDF DE COUVERTURE SANTÉ
+
+Le PDF de couverture santé IPPOO doit impérativement être mis à jour pour correspondre à cette nouvelle logique.
+
+Le document doit clairement distinguer deux parties :
+
+COUVERTURE SANITAIRE DE BASE
+
+Afficher :
+
+- identité du titulaire ;
+- numéro d'adhérent ;
+- période de couverture ;
+- statut ;
+- composition familiale de base ;
+- bénéficiaires couverts dans le cadre de la couverture de base ;
+- lien familial de chaque bénéficiaire.
+
+COMPLÉMENTS SANITAIRES
+
+Afficher séparément les personnes ajoutées en complément.
+
+Pour chaque bénéficiaire complémentaire :
+
+- identité ;
+- catégorie ;
+- lien familial ;
+- cotisation journalière ;
+- montant du cycle ;
+- date d'activation ;
+- date d'expiration ;
+- statut.
+
+Le PDF ne doit jamais présenter un bénéficiaire complémentaire comme faisant partie de la couverture familiale de base.
+
+---
+
+16. Attestation de couverture santé
+
+Une attestation sanitaire doit pouvoir être générée à partir des informations réelles enregistrées dans le système.
+
+Elle doit indiquer :
+
+Titulaire de la couverture
+
+Période de validité
+
+Statut
+
+Personnes couvertes
+
+et distinguer :
+
+Bénéficiaires de base
+
+des
+
+Bénéficiaires complémentaires.
+
+---
+
+17. Reçu du complément santé
+
+Lorsqu'un adhérent paie pour une personne supplémentaire, le reçu doit clairement préciser qu'il s'agit d'un :
+
+COMPLÉMENT DE COUVERTURE SANITAIRE
+
+et afficher :
+
+- bénéficiaire ;
+- catégorie ;
+- tarif journalier ;
+- nombre de jours ;
+- montant ;
+- période couverte ;
+- référence de paiement.
+
+---
+
+18. Règle fondamentale à respecter
+
+Il faut absolument conserver la logique suivante :
+
+La cotisation principale de l'adhérent donne accès à la couverture sanitaire de base.
+
+Cette couverture comprend :
+
+l'adhérent + son conjoint + deux enfants
+
+OU
+
+l'adhérent + son conjoint + un enfant + un membre familial éligible.
+
+Si l'adhérent veut couvrir une personne supplémentaire :
+
+un complément sanitaire est créé.
+
+Le tarif dépend alors de la catégorie :
+
+Enfant → 350 FCFA/jour
+
+Adulte → 550 FCFA/jour
+
+Senior → 750 FCFA/jour
+
+Le complément sanitaire ne concerne que le volet santé.
+
+Il ne doit modifier ni les autres couvertures, ni les autres services, ni les autres mécanismes d'IPPOO.
+
+---
+
+19. Règle de cohérence
+
+Le système doit toujours pouvoir répondre clairement aux trois questions suivantes :
+
+Qui est couvert par la cotisation principale ?
+
+Le titulaire et la composition familiale de base autorisée.
+
+Qui nécessite un complément ?
+
+Toute personne ajoutée au-delà de la composition familiale de base.
+
+Combien coûte le complément ?
+
+Enfant : 350 FCFA/jour
+
+Adulte : 550 FCFA/jour
+
+Senior : 750 FCFA/jour
+
+Ces règles doivent être appliquées de manière identique dans :
+
+l'application
+
+le backend
+
+la base de données
+
+l'espace adhérent
+
+l'espace administrateur
+
+les paiements
+
+les reçus
+
+les attestations
+
+et
+
+le PDF de couverture santé.

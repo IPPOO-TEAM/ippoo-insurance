@@ -10,20 +10,29 @@ import {
   TEXT_DARK,
   TEXT_MUTED,
 } from "../espace-client/pdfBranding";
+import { getRuleById, SALARY_RULES } from "../data/salaryContribution";
 
-const PREMIUM_PER_MONTH = 500 * 31; // 15 500 FCFA/mois (aligné backend)
+// Montant de référence fallback (si aucune tranche salariale fournie).
+const FALLBACK_MONTHLY = 7750;
 
 const FREQ_LABEL: Record<string, string> = {
+  journalier: "Journalière",
+  hebdomadaire: "Hebdomadaire",
   mensuel: "Mensuelle",
-  trimestriel: "Trimestrielle",
-  annuel: "Annuelle",
 };
-const FREQ_MULT: Record<string, number> = { mensuel: 1, trimestriel: 3, annuel: 12 };
+const FREQ_MULT: Record<string, number> = { journalier: 1, hebdomadaire: 7, mensuel: 31 };
 
 export interface DevisInput {
-  prospect: { name: string; email?: string; phone?: string; memberNumber?: string };
+  prospect: {
+    name: string;
+    email?: string;
+    phone?: string;
+    memberNumber?: string;
+    /** Identifiant de tranche salariale (ex. "SR_100_119") pour calcul automatique. */
+    salary_range_id?: string;
+  };
   product: string;
-  frequency: "mensuel" | "trimestriel" | "annuel";
+  frequency: "journalier" | "hebdomadaire" | "mensuel";
   agent: { matricule: string; name?: string };
   validUntilDays?: number;
 }
@@ -35,8 +44,13 @@ export async function downloadDevis(input: DevisInput) {
   const contentW = W - M * 2;
   const ref = `DEVIS-${Date.now().toString(36).toUpperCase()}`;
   const validUntil = new Date(Date.now() + (input.validUntilDays ?? 30) * 86400000).toISOString();
-  const mult = FREQ_MULT[input.frequency] ?? 1;
-  const total = PREMIUM_PER_MONTH * mult;
+  const mult = FREQ_MULT[input.frequency] ?? 31;
+  // Tarif issu de la grille salariale si fourni, sinon fallback legacy (§28).
+  const salaryRule = input.prospect.salary_range_id
+    ? getRuleById(input.prospect.salary_range_id)
+    : undefined;
+  const dailyBase = salaryRule ? salaryRule.daily_contribution : Math.round(FALLBACK_MONTHLY / 31);
+  const total = dailyBase * mult;
 
   const logo = await loadLogoDataUrl();
   drawDocumentHeader(doc, {
@@ -95,7 +109,7 @@ export async function downloadDevis(input: DevisInput) {
   doc.setFontSize(9);
   doc.text("N°", M + 3, y + 6);
   doc.text("DÉSIGNATION", M + 14, y + 6);
-  doc.text("PRIX MOIS", M + contentW - 56, y + 6, { align: "right" });
+  doc.text("PRIX/JOUR", M + contentW - 56, y + 6, { align: "right" });
   doc.text("QTÉ", M + contentW - 28, y + 6, { align: "right" });
   doc.text("TOTAL", M + contentW - 3, y + 6, { align: "right" });
   y += 9;
@@ -110,10 +124,13 @@ export async function downloadDevis(input: DevisInput) {
   doc.setFont("helvetica", "normal");
   doc.setFontSize(8.5);
   doc.setTextColor(...TEXT_MUTED);
-  doc.text(`Cotisation ${FREQ_LABEL[input.frequency]?.toLowerCase() ?? input.frequency} — IPPOO Assurance`, M + 14, y + 11);
+  const lineDesc = salaryRule
+    ? `Grille : ${salaryRule.label} — ${formatXOF(salaryRule.daily_contribution)}/jour × ${mult} j`
+    : `Cotisation ${FREQ_LABEL[input.frequency]?.toLowerCase() ?? input.frequency} — IPPOO Assurance`;
+  doc.text(lineDesc, M + 14, y + 11);
   doc.setFontSize(9);
   doc.setTextColor(...TEXT_DARK);
-  doc.text(formatXOF(PREMIUM_PER_MONTH), M + contentW - 56, y + 8, { align: "right" });
+  doc.text(formatXOF(dailyBase), M + contentW - 56, y + 8, { align: "right" });
   doc.text(String(mult), M + contentW - 28, y + 8, { align: "right" });
   doc.setFont("helvetica", "bold");
   doc.text(formatXOF(total), M + contentW - 3, y + 8, { align: "right" });

@@ -32,6 +32,7 @@ import { DocumentsPage } from "./espace-client/pages/DocumentsPage";
 import { MessageriePage } from "./espace-client/pages/MessageriePage";
 import { NotificationsPage } from "./espace-client/pages/NotificationsPage";
 import { SouscriptionPage } from "./espace-client/pages/SouscriptionPage";
+import { SouscriptionGate } from "./espace-client/pages/SouscriptionGate";
 import { CartePage } from "./espace-client/pages/CartePage";
 import { ParametresPage } from "./espace-client/pages/ParametresPage";
 import { OnboardingPage } from "./espace-client/pages/OnboardingPage";
@@ -62,6 +63,7 @@ import {
   BroadcastTab,
   PromosTab,
   TarifsTab,
+  GrilleSalarialeTab,
   PartnersTab,
   SiteTab,
   AuditTab,
@@ -69,6 +71,7 @@ import {
   KycTab,
 } from "./espace-client/pages/AdminPage";
 import { SystemPage } from "./admin/pages/SystemPage";
+import { DevPage } from "./admin/pages/DevPage";
 
 export const router = createBrowserRouter([
   {
@@ -123,7 +126,7 @@ export const router = createBrowserRouter([
       { path: "documents", Component: DocumentsPage },
       { path: "messagerie", Component: MessageriePage },
       { path: "notifications", Component: NotificationsPage },
-      { path: "souscription", Component: SouscriptionPage },
+      { path: "souscription", Component: SouscriptionGate },
       { path: "carte", Component: CartePage },
       { path: "parametres", Component: ParametresPage },
       { path: "onboarding", Component: OnboardingPage },
@@ -175,10 +178,16 @@ export const router = createBrowserRouter([
       { path: "diffusion", Component: BroadcastTab },
       { path: "carrousel", Component: PromosTab },
       { path: "tarifs", Component: TarifsTab },
+      { path: "grille-salariale", Component: GrilleSalarialeTab },
       { path: "partenaires", Component: PartnersTab },
       { path: "contenu", Component: SiteTab },
       { path: "journal", Component: AuditTab },
       { path: "systeme", Component: SystemPage },
     ],
+  },
+  {
+    path: "/admin/dev",
+    HydrateFallback,
+    Component: DevPage,
   },
 ]);

@@ -1,0 +1,12 @@
+{
+  "title": "IPPOO ASSURANCE",
+  "description": "This platform offers tailored micro-insurance solutions for informal sector workers, ensuring quick access to essential protections for health, goods, and livelihood.",
+  "language": "fr",
+  "robots": {
+    "index": false
+  },
+  "accessibility": {
+    "addBypassLinks": false,
+    "ignoreReducedMotion": false
+  }
+}

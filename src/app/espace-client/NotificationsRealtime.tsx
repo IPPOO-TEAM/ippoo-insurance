@@ -5,13 +5,15 @@ import { useAuth } from "./AuthContext";
 import { getSupabase } from "./supabaseClient";
 import { qk } from "./queryClient";
 import { appToast } from "./toast";
+import { seenRecently } from "./recentAlerts";
+import { hasActivePush } from "./push";
 
 // Short two-tone "ding" generated on the fly via WebAudio so we don't have to
 // ship an audio asset. Autoplay restrictions: browsers allow audio once the
 // user has interacted with the page at least once — which is always true by
 // the time a notification arrives in the app shell.
 let audioCtx: AudioContext | null = null;
-function playDing() {
+export function playDing() {
   try {
     const Ctx = (window.AudioContext || (window as any).webkitAudioContext) as typeof AudioContext | undefined;
     if (!Ctx) return;
@@ -43,7 +45,7 @@ function playDing() {
   }
 }
 
-function buzz() {
+export function buzz() {
   try {
     if (typeof navigator !== "undefined" && typeof navigator.vibrate === "function") {
       navigator.vibrate([60, 40, 120]);
@@ -114,6 +116,9 @@ export function NotificationsRealtime() {
         qc.invalidateQueries({ queryKey: qk.messages });
       }
 
+      // Déjà affichée via le push FCM relayé par le service worker ?
+      if (seenRecently(n.title, n.body)) return;
+
       // Audio + haptic — mimics a native push.
       playDing();
       buzz();
@@ -127,11 +132,14 @@ export function NotificationsRealtime() {
       const kind = n.type === "success" ? "success" : n.type === "warn" ? "warning" : "info";
       (appToast as any)[kind](n.title, opts);
 
-      // Native push when the tab is in the background.
+      // Native push when the tab is in the background — sauf si FCM est actif
+      // sur cet appareil : le service worker affiche déjà la notification
+      // système (évite les doublons).
       try {
         if (
           typeof document !== "undefined" &&
           document.hidden &&
+          !hasActivePush() &&
           typeof Notification !== "undefined" &&
           Notification.permission === "granted"
         ) {

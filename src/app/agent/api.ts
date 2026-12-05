@@ -211,10 +211,10 @@ export const agentApi = {
   recordManualPayment: (token: string, uid: string, input: { amount: number; method: "cash" | "agence" | "virement" | "carte"; contractId?: string; note?: string }) =>
     apiFetch<{ payment: any }>(`/agent/payments/${uid}`, { method: "POST", token, body: input }),
 
-  subscribeForUser: (token: string, uid: string, input: { product: string; frequency: "mensuel" | "trimestriel" | "annuel"; note?: string }) =>
+  subscribeForUser: (token: string, uid: string, input: { product: string; frequency: "journalier" | "hebdomadaire" | "mensuel"; note?: string }) =>
     apiFetch<{ contract: any }>(`/agent/subscribe/${uid}`, { method: "POST", token, body: input }),
 
-  updateClientProfile: (token: string, uid: string, patch: Partial<Record<"name" | "phone" | "address" | "city" | "department" | "country" | "birthDate" | "gender" | "profession", string>>) =>
+  updateClientProfile: (token: string, uid: string, patch: Partial<Record<"name" | "phone" | "address" | "city" | "department" | "country" | "birthDate" | "gender" | "profession" | "salary_range_id", string>>) =>
     apiFetch<{ profile: any }>(`/agent/customer/${uid}/profile`, { method: "PATCH", token, body: patch }),
 
   contractAction: (token: string, uid: string, contractId: string, action: "renew" | "cancel", reason?: string) =>

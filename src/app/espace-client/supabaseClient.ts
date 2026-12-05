@@ -1,12 +1,11 @@
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 
 // ============================================================
-// INSTANCE UNIQUE : Supabase auto-hébergée IPPOO ASSURANCE
-// Toute la data passe par https://insurancedatabase.ippoo-aptdc.com
-// Aucune autre instance Supabase n'est utilisée.
+// INSTANCE UNIQUE : Supabase cloud IPPOO ASSURANCE
+// fjxflzkqgyriebzegyyn.supabase.co — aucune autre instance.
 // ============================================================
-export const SUPABASE_URL = "https://insurancedatabase.ippoo-aptdc.com";
-export const SUPABASE_ANON_KEY = "eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJzdXBhYmFzZSIsImlhdCI6MTc4MjM5MDg0MCwiZXhwIjo0OTM4MDY0NDQwLCJyb2xlIjoiYW5vbiJ9.t3t_OR7_WbH2wBNc5eh1UQ7LO17hrggQCzz3HsQ7B2g";
+export const SUPABASE_URL = "https://fjxflzkqgyriebzegyyn.supabase.co";
+export const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZqeGZsemtxZ3lyaWViemVneXluIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODcxNTkyODIsImV4cCI6MjEwMjczNTI4Mn0.kxmTUXyEwBulTF8zVPOgwX5fw7dt0izvfThZOqv1AuA";
 
 let client: SupabaseClient | null = null;
 

@@ -11,12 +11,14 @@ import {
   TEXT_DARK,
   TEXT_MUTED,
 } from "./pdfBranding";
+import { getRuleById, fmtXOF as xof } from "../data/salaryContribution";
 
 interface Holder {
   name: string;
   id: string;
   phone?: string;
   email?: string;
+  salary_range_id?: string | null;
 }
 
 export async function downloadAttestation(holder: Holder, contract: Contract) {
@@ -90,7 +92,16 @@ export async function downloadAttestation(holder: Holder, contract: Contract) {
   doc.text("TOTAL", M + contentW - 3, y + 6, { align: "right" });
   y += 9;
 
-  const rows = [{ label: contract.product, desc: `Cotisation ${contract.frequency ?? "mensuelle"}`, qty: 1, unit: contract.premium }];
+  // Récupère la tranche salariale si connue (§21 — snapshot du tarif à la souscription).
+  const salaryRule = holder.salary_range_id
+    ? getRuleById(holder.salary_range_id)
+    : (contract as any).salary_range_id
+      ? getRuleById((contract as any).salary_range_id)
+      : undefined;
+  const dailyLabel = salaryRule
+    ? `Grille : ${salaryRule.label} — ${xof(salaryRule.daily_contribution)}/jour × 31 j`
+    : `Cotisation ${contract.frequency ?? "mensuelle"}`;
+  const rows = [{ label: contract.product, desc: dailyLabel, qty: 1, unit: contract.premium }];
   rows.forEach((r, i) => {
     if (i % 2 === 0) {
       doc.setFillColor(...ROW_GREY);

@@ -40,12 +40,11 @@ const PARTNER_KIND: Record<string, string> = {
 };
 
 const FREQUENCY: Record<string, string> = {
+  journalier: "Journalière",
+  journalière: "Journalière",
+  hebdomadaire: "Hebdomadaire",
   mensuel: "Mensuelle",
   mensuelle: "Mensuelle",
-  trimestriel: "Trimestrielle",
-  trimestrielle: "Trimestrielle",
-  annuel: "Annuelle",
-  annuelle: "Annuelle",
 };
 
 const RELATION: Record<string, string> = {

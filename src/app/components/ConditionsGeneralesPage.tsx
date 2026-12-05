@@ -7,7 +7,7 @@ const sections: LegalSection[] = [
     body: (
       <p>
         Les présentes Conditions Générales (CG) régissent les contrats de micro-assurance et d'assistance souscrits
-        auprès d'<strong>IPPOO ASSURANCE SA</strong>. Elles définissent les droits et obligations de l'assuré,
+        auprès d'<strong>IPPOO ASSURANCE</strong>. Elles définissent les droits et obligations de l'assuré,
         des bénéficiaires éventuels et de l'assureur. Chaque contrat est complété par des
         <strong> Conditions Particulières (CP)</strong> propres à la formule retenue, qui précisent les garanties,
         plafonds, franchises et délais de carence applicables.
@@ -22,7 +22,7 @@ const sections: LegalSection[] = [
         <li><strong>Assuré :</strong> la personne physique ou morale sur laquelle repose le risque garanti.</li>
         <li><strong>Souscripteur :</strong> la personne qui signe le contrat et s'acquitte des cotisations.</li>
         <li><strong>Bénéficiaire :</strong> la personne désignée pour recevoir tout ou partie d'une prestation.</li>
-        <li><strong>Cotisation :</strong> somme versée périodiquement (mensuelle, trimestrielle, annuelle) en contrepartie des garanties.</li>
+        <li><strong>Cotisation :</strong> somme versée périodiquement (journalière, hebdomadaire, mensuelle) en contrepartie des garanties.</li>
         <li><strong>Sinistre :</strong> événement aléatoire couvert par le contrat entraînant la mise en œuvre des garanties.</li>
         <li><strong>Franchise :</strong> part du sinistre restant à la charge de l'assuré.</li>
         <li><strong>Plafond :</strong> montant maximum d'indemnisation par sinistre ou par année d'assurance.</li>
@@ -52,16 +52,11 @@ const sections: LegalSection[] = [
     id: "carence",
     title: "Délais de carence",
     body: (
-      <>
-        <p>Des délais de carence peuvent s'appliquer selon la nature du risque couvert :</p>
-        <ul className="list-disc pl-5 space-y-1.5">
-          <li><strong>Santé & Maladie :</strong> 30 jours pour les maladies courantes, 90 jours pour l'hospitalisation programmée, 10 mois pour la maternité.</li>
-          <li><strong>Maternité :</strong> 10 mois calendaires à compter de la prise d'effet.</li>
-          <li><strong>Marchandises, Équipement, Transport :</strong> 15 jours.</li>
-          <li><strong>Retraite & Prévoyance vieillesse :</strong> selon le tableau d'évolution du capital prévu aux CP.</li>
-        </ul>
-        <p>Aucun délai de carence ne s'applique en cas d'accident.</p>
-      </>
+      <p>
+        Des délais de carence peuvent s'appliquer selon la nature du risque couvert. Les délais précis applicables
+        à votre contrat vous sont communiqués par votre conseiller IPPOO lors de la souscription et figurent dans
+        vos <strong>Conditions Particulières</strong>. Aucun délai de carence ne s'applique en cas d'accident.
+      </p>
     ),
   },
   {
@@ -86,17 +81,11 @@ const sections: LegalSection[] = [
     id: "exclusions",
     title: "Exclusions générales",
     body: (
-      <>
-        <p>Sauf stipulation contraire des Conditions Particulières, sont exclus de la garantie :</p>
-        <ul className="list-disc pl-5 space-y-1.5">
-          <li>les sinistres résultant d'une faute intentionnelle ou dolosive de l'assuré ou du bénéficiaire ;</li>
-          <li>les sinistres survenus alors que l'assuré était sous l'emprise d'alcool ou de stupéfiants ;</li>
-          <li>les conséquences directes ou indirectes de guerre civile ou étrangère, d'émeutes, d'actes de terrorisme ou de réquisition par l'autorité publique ;</li>
-          <li>les sinistres liés à des risques nucléaires ou à des catastrophes naturelles non spécifiquement garantis aux CP ;</li>
-          <li>les pratiques sportives à risque non déclarées (pour les garanties santé et accident) ;</li>
-          <li>les fausses déclarations intentionnelles à la souscription ou à la déclaration du sinistre.</li>
-        </ul>
-      </>
+      <p>
+        Certains risques sont exclus de la garantie par nature (faute intentionnelle, fraude à la déclaration, guerre, etc.)
+        ou par accord contractuel. La liste exhaustive des exclusions applicables à votre contrat figure dans vos
+        <strong> Conditions Particulières</strong> remises à la souscription ou disponibles auprès d'un conseiller IPPOO.
+      </p>
     ),
   },
   {

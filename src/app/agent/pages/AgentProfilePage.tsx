@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
-import { Save, KeyRound, Eye, EyeOff, RefreshCw, LogOut, ShieldCheck, ShieldOff, Bell, BellOff } from "lucide-react";
-import { pushStatus, isSubscribed, subscribeToPush, unsubscribeFromPush } from "../../espace-client/push";
+import { Save, KeyRound, Eye, EyeOff, RefreshCw, LogOut, ShieldCheck, ShieldOff, Bell, BellOff, ExternalLink } from "lucide-react";
+import { pushStatus, isSubscribed, subscribeToPush, unsubscribeFromPush, sendTestPush, iosNeedsInstall, FRAME_PUSH_MESSAGE, openOutsideFrame } from "../../espace-client/push";
 import { useNavigate } from "react-router";
 import { useAuth } from "../../espace-client/AuthContext";
 import { agentApi, setStoredAgent2FAToken } from "../api";
@@ -227,7 +227,7 @@ export function AgentProfilePage() {
 // ticket leur est assigné, qu'un client envoie un message, ou qu'un admin
 // prend une décision sur leur dossier.
 function PushSection({ token }: { token: string }) {
-  const [perm, setPerm] = useState<"unsupported" | "denied" | "granted" | "default" | "loading">("loading");
+  const [perm, setPerm] = useState<"unsupported" | "frame" | "denied" | "granted" | "default" | "loading">("loading");
   const [subscribed, setSubscribed] = useState(false);
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<{ kind: "ok" | "err"; text: string } | null>(null);
@@ -258,6 +258,17 @@ function PushSection({ token }: { token: string }) {
       setMsg({ kind: "err", text: err instanceof Error ? err.message : "Erreur" });
     } finally { setBusy(false); }
   }
+  async function test() {
+    setBusy(true); setMsg(null);
+    try {
+      const r = await sendTestPush(token, "/agent/inbox");
+      setMsg(r.sent > 0
+        ? { kind: "ok", text: `Notification de test envoyée (${r.sent} appareil${r.sent > 1 ? "s" : ""}).` }
+        : { kind: "err", text: "Aucun appareil joignable — désactivez puis réactivez les notifications." });
+    } catch (err) {
+      setMsg({ kind: "err", text: err instanceof Error ? err.message : "Erreur" });
+    } finally { setBusy(false); }
+  }
 
   return (
     <section className="rounded-3xl p-4 mb-3" style={{ background: "var(--surface-card)", border: "1px solid var(--line-hairline)" }}>
@@ -269,17 +280,36 @@ function PushSection({ token }: { token: string }) {
         Recevez une alerte système même quand la console est fermée : nouveau ticket assigné, message client, décision admin sur vos dossiers.
       </p>
       {perm === "unsupported" && (
-        <p style={{ fontSize: "0.8rem", color: "#B42318", fontWeight: 700 }}>Cet appareil ne supporte pas les notifications push.</p>
+        <p style={{ fontSize: "0.8rem", color: "#B42318", fontWeight: 700 }}>
+          {iosNeedsInstall()
+            ? "Sur iPhone, ajoutez la console à l'écran d'accueil (Partager → Sur l'écran d'accueil) pour activer les notifications."
+            : "Cet appareil ne supporte pas les notifications push."}
+        </p>
+      )}
+      {perm === "frame" && (
+        <div className="flex flex-wrap items-center gap-2">
+          <p className="w-full" style={{ fontSize: "0.8rem", color: "var(--ippoo-text-muted)", fontWeight: 600 }}>{FRAME_PUSH_MESSAGE}</p>
+          <button onClick={openOutsideFrame} className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-white"
+            style={{ background: "var(--accent-primary)", fontSize: "0.85rem", fontWeight: 800 }}>
+            <ExternalLink className="w-4 h-4" /> Ouvrir dans un nouvel onglet
+          </button>
+        </div>
       )}
       {perm === "denied" && (
         <p style={{ fontSize: "0.8rem", color: "#B42318", fontWeight: 700 }}>Permission refusée. Réactivez-les dans les réglages du navigateur.</p>
       )}
       {(perm === "default" || perm === "granted") && (
         subscribed ? (
-          <button onClick={disable} disabled={busy} className="inline-flex items-center gap-2 px-4 py-2 rounded-xl disabled:opacity-50"
-            style={{ background: "var(--surface-app)", border: "1px solid var(--line-hairline)", color: "#B42318", fontSize: "0.85rem", fontWeight: 800 }}>
-            <BellOff className="w-4 h-4" /> {busy ? "…" : "Désactiver sur cet appareil"}
-          </button>
+          <div className="flex flex-wrap gap-2">
+            <button onClick={test} disabled={busy} className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-white disabled:opacity-50"
+              style={{ background: "var(--accent-primary)", fontSize: "0.85rem", fontWeight: 800 }}>
+              <Bell className="w-4 h-4" /> {busy ? "…" : "Tester"}
+            </button>
+            <button onClick={disable} disabled={busy} className="inline-flex items-center gap-2 px-4 py-2 rounded-xl disabled:opacity-50"
+              style={{ background: "var(--surface-app)", border: "1px solid var(--line-hairline)", color: "#B42318", fontSize: "0.85rem", fontWeight: 800 }}>
+              <BellOff className="w-4 h-4" /> {busy ? "…" : "Désactiver sur cet appareil"}
+            </button>
+          </div>
         ) : (
           <button onClick={activate} disabled={busy} className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-white disabled:opacity-50"
             style={{ background: "var(--accent-primary)", fontSize: "0.85rem", fontWeight: 800 }}>

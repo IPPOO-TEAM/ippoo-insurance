@@ -9,6 +9,7 @@ import { agentApi, getStoredAgent2FAToken, setStoredAgent2FAToken, type AgentMe,
 import { GlobalSearch } from "./components/GlobalSearch";
 import { AgentNotifBell } from "./components/AgentNotifBell";
 import { AgentInboxNotifier } from "./components/AgentInboxNotifier";
+import { PushBridge } from "../espace-client/PushBridge";
 import { AgentInboxHistoryBell } from "./components/AgentInboxHistoryBell";
 import { Agent2FAChallenge } from "./components/Agent2FAChallenge";
 import { OfflineBanner } from "../espace-client/components/OfflineBanner";
@@ -470,6 +471,12 @@ function AgentShell() {
       )}
 
       <AgentInboxNotifier online={online} />
+      <PushBridge
+        fallbackUrl="/agent/inbox"
+        scope="agent"
+        promptDescription="Nouveau ticket assigné, message client, décision admin : soyez alerté même console fermée."
+        promptClassName="left-3 right-3 bottom-4 sm:left-auto sm:right-4"
+      />
 
       <Toaster position="top-center" expand={false} visibleToasts={3} />
     </div>

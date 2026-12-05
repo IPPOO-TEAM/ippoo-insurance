@@ -3,10 +3,9 @@ import { motion } from "motion/react";
 import {
   Heart, Package, Wrench, Truck, Baby, GraduationCap, Landmark, Shield,
   Scale, Calculator, FileText, ArrowRight, ArrowLeft, CheckCircle, Phone, MapPin,
-  XCircle, Clock, Star, Quote, Sparkles, Zap, Users, type LucideIcon,
+  Sparkles, Zap, Users, type LucideIcon,
 } from "lucide-react";
 import { products } from "../data/products";
-import { usePricing } from "../data/pricing";
 import { ImageWithFallback } from "./figma/ImageWithFallback";
 import { usePageMeta } from "../lib/usePageMeta";
 
@@ -45,8 +44,6 @@ const productPalette: Record<string, { primary: string; soft: string; alt: strin
 export function ProductDetailPage() {
   const { slug } = useParams();
   const product = products.find((p) => p.slug === slug);
-  const { details: allDetails } = usePricing();
-
   usePageMeta({
     title: product
       ? `${product.name} ${product.category === "assurance" ? "Micro-assurance" : "Assistance"}`
@@ -76,7 +73,6 @@ export function ProductDetailPage() {
   const prevProduct = currentIdx > 0 ? products[currentIdx - 1] : null;
   const nextProduct = currentIdx < products.length - 1 ? products[currentIdx + 1] : null;
   const slogan = slogans[product.id] || "Une protection adaptée à votre réalité.";
-  const details = allDetails[product.id];
 
   return (
     <div className="overflow-hidden bg-[#FFF8F2]">
@@ -176,127 +172,28 @@ export function ProductDetailPage() {
         </div>
       </section>
 
-      {/* DETAILS */}
-      {details && (
-        <section className="px-4 sm:px-6 lg:px-8 py-12 sm:py-20 bg-white border-y-4" style={{ borderColor: pal.soft }}>
-          <div className="max-w-5xl mx-auto space-y-14">
-
-            {/* Garanties */}
-            <div>
-              <div className="flex items-center gap-3 mb-6">
-                <div className="w-12 h-12 rounded-2xl flex items-center justify-center" style={{ background: pal.soft }}>
-                  <Shield className="w-6 h-6" style={{ color: pal.primary }} />
-                </div>
-                <h2 style={{ fontSize: "clamp(1.5rem, 4vw, 2rem)", fontWeight: 900, letterSpacing: "-0.01em" }}>Tableau des garanties</h2>
-              </div>
-              <p className="text-[#3a3a3a] mb-6" style={{ fontSize: "0.95rem", lineHeight: 1.7 }}>
-                Plafonds, taux de prise en charge et franchises. Conditions détaillées dans les Conditions Particulières remises à la souscription.
-              </p>
-              <div className="overflow-x-auto rounded-2xl border-2 bg-white" style={{ borderColor: `${pal.primary}25` }}>
-                <table className="w-full" style={{ fontSize: "0.875rem" }}>
-                  <thead>
-                    <tr style={{ background: pal.primary }}>
-                      {["Risque couvert", "Prise en charge", "Plafond", "Franchise"].map((h) => (
-                        <th key={h} className="text-left px-5 py-4 text-white" style={{ fontWeight: 800, fontSize: "0.72rem", letterSpacing: "0.06em", textTransform: "uppercase" }}>{h}</th>
-                      ))}
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {details.garanties.map((g, i) => (
-                      <tr key={i} className="border-t" style={{ borderColor: `${pal.primary}15`, background: i % 2 === 1 ? pal.soft + "40" : "white" }}>
-                        <td className="px-5 py-4" style={{ fontWeight: 700 }}>{g.risque}</td>
-                        <td className="px-5 py-4 text-[#3a3a3a]">{g.priseEnCharge}</td>
-                        <td className="px-5 py-4 text-[#3a3a3a]">{g.plafond}</td>
-                        <td className="px-5 py-4 text-[#3a3a3a]">{g.franchise}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            </div>
-
-            {/* Carence */}
-            <div className="flex items-start gap-4 p-6 rounded-2xl border-2" style={{ background: pal.soft + "70", borderColor: `${pal.primary}30` }}>
-              <div className="w-12 h-12 rounded-xl flex items-center justify-center shrink-0" style={{ background: pal.primary }}>
-                <Clock className="w-6 h-6 text-white" />
-              </div>
-              <div>
-                <p className="mb-1" style={{ fontSize: "0.75rem", fontWeight: 800, letterSpacing: "0.08em", color: pal.primary, textTransform: "uppercase" }}>Délai de carence</p>
-                <p style={{ fontSize: "1rem", fontWeight: 600, lineHeight: 1.6 }}>{details.delaiCarence}</p>
-              </div>
-            </div>
-
-            {/* Exclusions */}
-            <div>
-              <div className="flex items-center gap-3 mb-6">
-                <div className="w-12 h-12 rounded-2xl bg-[#FFDDE2] flex items-center justify-center">
-                  <XCircle className="w-6 h-6 text-[#FF3B57]" />
-                </div>
-                <h2 style={{ fontSize: "clamp(1.5rem, 4vw, 2rem)", fontWeight: 900, letterSpacing: "-0.01em" }}>Ce qui n'est pas couvert</h2>
-              </div>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                {details.exclusions.map((ex, i) => (
-                  <div key={i} className="flex items-start gap-3 p-4 rounded-2xl bg-white border-2 border-[#FF3B57]/15">
-                    <XCircle className="w-5 h-5 text-[#FF3B57] shrink-0 mt-0.5" />
-                    <span className="text-[#3a3a3a]" style={{ fontSize: "0.875rem", lineHeight: 1.6 }}>{ex}</span>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            {/* Formules */}
-            <div>
-              <div className="flex items-center gap-3 mb-6">
-                <div className="w-12 h-12 rounded-2xl flex items-center justify-center" style={{ background: pal.soft }}>
-                  <Sparkles className="w-6 h-6" style={{ color: pal.primary }} />
-                </div>
-                <h2 style={{ fontSize: "clamp(1.5rem, 4vw, 2rem)", fontWeight: 900, letterSpacing: "-0.01em" }}>Nos formules</h2>
-              </div>
-              <div className={`grid grid-cols-1 ${details.formules.length === 2 ? "sm:grid-cols-2" : "sm:grid-cols-2 lg:grid-cols-3"} gap-5`}>
-                {details.formules.map((f, i) => (
-                  <div key={i} className={`relative rounded-3xl p-6 border-2 transition-transform hover:-translate-y-1 ${f.highlight ? "text-white" : "bg-white"}`}
-                    style={f.highlight ? { background: `linear-gradient(135deg, ${pal.primary}, ${pal.alt})`, borderColor: pal.primary, boxShadow: `0 24px 50px -18px ${pal.primary}88` } : { borderColor: `${pal.primary}20` }}>
-                    {f.highlight && (
-                      <div className="absolute -top-3 left-1/2 -translate-x-1/2 inline-flex items-center gap-1 bg-white text-[#0E1320] px-3 py-1 rounded-full shadow" style={{ fontSize: "0.7rem", fontWeight: 800, letterSpacing: "0.06em", textTransform: "uppercase" }}>
-                        <Star className="w-3 h-3" style={{ color: pal.primary }} fill={pal.primary} /> Recommandée
-                      </div>
-                    )}
-                    <p className="mb-2" style={{ fontSize: "1.125rem", fontWeight: 800 }}>{f.nom}</p>
-                    <p style={{ fontSize: "1.75rem", fontWeight: 900, letterSpacing: "-0.02em" }}>{f.cotisation}</p>
-                    <p className={`mt-3 ${f.highlight ? "text-white/90" : "text-[#3a3a3a]"}`} style={{ fontSize: "0.875rem", lineHeight: 1.7 }}>
-                      {f.description}
-                    </p>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            {/* Exemple */}
-            <div className="rounded-3xl overflow-hidden border-2 bg-white" style={{ borderColor: `${pal.primary}30` }}>
-              <div className="px-6 py-3 flex items-center gap-2 text-white" style={{ background: pal.primary }}>
-                <Quote className="w-4 h-4" />
-                <span style={{ fontSize: "0.72rem", fontWeight: 800, letterSpacing: "0.08em", textTransform: "uppercase" }}>Exemple concret de sinistre</span>
-              </div>
-              <div className="p-6 sm:p-8 grid grid-cols-1 md:grid-cols-3 gap-6">
-                <div className="md:col-span-2">
-                  <p className="mb-2" style={{ fontSize: "1.05rem", fontWeight: 900 }}>{details.exempleSinistre.profil}</p>
-                  <p className="text-[#3a3a3a]" style={{ fontSize: "0.9375rem", lineHeight: 1.75 }}>{details.exempleSinistre.histoire}</p>
-                </div>
-                <div className="space-y-3">
-                  <div className="p-4 rounded-2xl text-white" style={{ background: pal.primary }}>
-                    <p style={{ fontSize: "0.65rem", fontWeight: 800, letterSpacing: "0.08em", textTransform: "uppercase" }}>Indemnisation</p>
-                    <p className="mt-1" style={{ fontSize: "1rem", fontWeight: 900 }}>{details.exempleSinistre.indemnisation}</p>
-                  </div>
-                  <div className="p-4 rounded-2xl" style={{ background: pal.soft }}>
-                    <p style={{ fontSize: "0.65rem", fontWeight: 800, letterSpacing: "0.08em", textTransform: "uppercase", color: pal.primary }}>Délai</p>
-                    <p className="mt-1" style={{ fontSize: "1rem", fontWeight: 900 }}>{details.exempleSinistre.delai}</p>
-                  </div>
-                </div>
-              </div>
-            </div>
+      {/* CONSEIL */}
+      <section className="px-4 sm:px-6 lg:px-8 py-10 sm:py-14 bg-white border-y-4" style={{ borderColor: pal.soft }}>
+        <div className="max-w-3xl mx-auto rounded-3xl p-8 sm:p-12 text-center" style={{ background: pal.soft }}>
+          <div className="w-14 h-14 rounded-2xl mx-auto mb-5 flex items-center justify-center" style={{ background: pal.primary }}>
+            <Phone className="w-7 h-7 text-white" />
           </div>
-        </section>
-      )}
+          <h2 className="mb-3" style={{ fontSize: "clamp(1.25rem, 3vw, 1.75rem)", fontWeight: 900, letterSpacing: "-0.01em" }}>
+            Garanties, délais et tarifs sur mesure
+          </h2>
+          <p className="text-[#3a3a3a] max-w-lg mx-auto mb-7" style={{ fontSize: "0.95rem", lineHeight: 1.75 }}>
+            Les détails des garanties, délais de carence, exclusions et formules de cotisation vous sont présentés personnellement par un conseiller IPPOO — gratuitement et sans engagement.
+          </p>
+          <div className="flex flex-wrap justify-center gap-3">
+            <Link to="/contact" className="inline-flex items-center gap-2 px-7 py-3.5 rounded-2xl text-white hover:scale-[1.02] active:scale-95 transition-transform" style={{ background: pal.primary, fontSize: "0.95rem", fontWeight: 800 }}>
+              <Phone className="w-4 h-4" /> Contacter un conseiller
+            </Link>
+            <Link to="/devis" className="inline-flex items-center gap-2 px-6 py-3.5 rounded-2xl bg-white border-2 hover:border-[#0E1320]/40 transition-colors" style={{ borderColor: `${pal.primary}30`, fontSize: "0.95rem", fontWeight: 700, color: pal.primary }}>
+              Obtenir un devis <ArrowRight className="w-4 h-4" />
+            </Link>
+          </div>
+        </div>
+      </section>
 
       {/* CTA */}
       <section className="px-4 sm:px-6 lg:px-8 py-12 sm:py-20">

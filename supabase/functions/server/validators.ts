@@ -6,18 +6,49 @@ import { z } from "npm:zod@3.23.8";
 // fuites silencieuses comme avant.
 const SignupProfileSchema = z
   .object({
+    // ── Profil type ──────────────────────────────────────────────────────────
     type: z.enum(["particulier", "informel", "salarie"]).optional(),
     sousProfil: z.array(z.string().max(80)).max(20).optional(),
+    // ── Identité personnelle ─────────────────────────────────────────────────
+    firstName: z.string().max(80).optional(),
+    lastName: z.string().max(80).optional(),
     birthDate: z.string().max(40).optional(),
+    birthPlace: z.string().max(120).optional(),
     gender: z.string().max(20).optional(),
     nationality: z.string().max(60).optional(),
+    maritalStatus: z.string().max(40).optional(),   // célibataire/marié/veuf/divorcé/union libre
+    idType: z.string().max(40).optional(),           // CIN / Passeport / Permis / Autre
+    idNumber: z.string().max(60).optional(),
+    // ── Contact & adresse ────────────────────────────────────────────────────
     address: z.string().max(240).optional(),
     country: z.string().max(8).optional(),
     countryDial: z.string().max(8).optional(),
+    region: z.string().max(80).optional(),
+    city: z.string().max(80).optional(),
+    quartier: z.string().max(120).optional(),
+    additionalAddress: z.string().max(240).optional(),
+    preferredContact: z.string().max(40).optional(), // téléphone/WhatsApp/email
+    // ── Situation familiale ──────────────────────────────────────────────────
+    hasSpouse: z.boolean().optional(),
+    spouseName: z.string().max(120).optional(),
+    numberOfChildren: z.number().int().min(0).max(20).optional(),
+    dependents: z.string().max(500).optional(),
+    // ── Profil professionnel ─────────────────────────────────────────────────
     activite: z.string().max(160).optional(),
     secteur: z.string().max(160).optional(),
     entreprise: z.string().max(160).optional(),
     statutPro: z.string().max(80).optional(),
+    profession: z.string().max(120).optional(),
+    mainActivity: z.string().max(160).optional(),
+    secondaryActivity: z.string().max(160).optional(),
+    // ── Profil économique ────────────────────────────────────────────────────
+    incomeLevel: z.string().max(80).optional(),      // tranche déclarée libre
+    incomeFrequency: z.string().max(40).optional(),  // journalier/hebdomadaire/mensuel
+    incomeSource: z.string().max(120).optional(),    // commerce/salaire/agriculture/…
+    secondaryIncomeSource: z.string().max(120).optional(),
+    // ── Grille salariale sélectionnée ────────────────────────────────────────
+    salary_range_id: z.string().max(60).optional(),
+    // ── Couvertures déclarées ────────────────────────────────────────────────
     couverture: z.array(z.string().max(80)).max(20).optional(),
     couvertureAutre: z.string().max(240).optional(),
     formule: z.string().max(40).optional(),
@@ -33,6 +64,7 @@ const SignupProfileSchema = z
       )
       .max(20)
       .optional(),
+    // ── Documents ────────────────────────────────────────────────────────────
     documents: z.array(z.string().max(80)).max(20).optional(),
     documentAutre: z.string().max(240).optional(),
   })
@@ -111,9 +143,13 @@ export const PaymentInitiateSchema = z.object({
 });
 
 export const BeneficiaryCreateSchema = z.object({
-  name: z.string().min(2).max(120),
+  name: z.string().min(1).max(120),
+  firstName: z.string().max(80).optional(),
   relation: z.string().min(2).max(40),
+  sex: z.enum(["M", "F"]).optional(),
   birthDate: z.string().max(40).optional(),
+  beneficiary_type: z.enum(["base", "supplementaire"]).optional(),
+  health_category: z.enum(["Enfant", "Adulte", "Senior"]).optional(),
 });
 
 export const MessageCreateSchema = z.object({

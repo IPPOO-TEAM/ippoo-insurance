@@ -4,10 +4,11 @@ import { toast } from "sonner";
 import { getSupabase } from "../../espace-client/supabaseClient";
 import {
   Mail, Phone, MapPin, FileText, AlertTriangle, CreditCard, Users, FolderOpen,
-  MessageCircle, RefreshCw, Bell, Calendar, Hash, UserCog, Banknote, Tag, X, CheckCircle2, FilePlus2, Pencil, Upload, Eye, Trash2, Download,
+  MessageCircle, RefreshCw, Bell, Calendar, Hash, UserCog, Banknote, Tag, X, CheckCircle2, FilePlus2, Pencil, Upload, Eye, Trash2, Download, ChevronDown,
 } from "lucide-react";
 import { useAuth } from "../../espace-client/AuthContext";
 import { agentApi, type Customer360 } from "../api";
+import { SALARY_RULES, fmtXOF } from "../../data/salaryContribution";
 import { UserAvatar } from "../../espace-client/components/UserAvatar";
 import { downloadDevis } from "../devisPdf";
 import { downloadAttestation } from "../../espace-client/attestationPdf";
@@ -42,7 +43,7 @@ export function AgentCustomerPage() {
   const [subOpen, setSubOpen] = useState(false);
   const [subBusy, setSubBusy] = useState(false);
   const [subProduct, setSubProduct] = useState("");
-  const [subFrequency, setSubFrequency] = useState<"mensuel" | "trimestriel" | "annuel">("mensuel");
+  const [subFrequency, setSubFrequency] = useState<"journalier" | "hebdomadaire" | "mensuel">("mensuel");
   const [subNote, setSubNote] = useState("");
   const [editOpen, setEditOpen] = useState(false);
   const [editBusy, setEditBusy] = useState(false);
@@ -499,6 +500,8 @@ export function AgentCustomerPage() {
           )}
         </Section>
 
+        <SalaireSection uid={uid} token={token} profile={p} onChanged={reload} />
+
         <BeneficiariesSection uid={uid} token={token} beneficiaries={data.beneficiaries} onChanged={reload} />
 
         <DocumentsSection uid={uid} token={token} documents={data.documents} onChanged={reload} />
@@ -690,9 +693,9 @@ export function AgentCustomerPage() {
               className="w-full mb-2 px-3 py-2 rounded-xl"
               style={{ background: "var(--surface-app)", border: "1px solid var(--line-hairline)", fontSize: "15px" }}
             >
+              <option value="journalier">Journalière</option>
+              <option value="hebdomadaire">Hebdomadaire</option>
               <option value="mensuel">Mensuelle</option>
-              <option value="trimestriel">Trimestrielle</option>
-              <option value="annuel">Annuelle</option>
             </select>
             <label className="block mb-1" style={{ fontSize: "0.78rem", fontWeight: 700 }}>Note (optionnelle)</label>
             <input
@@ -1517,6 +1520,103 @@ function Empty({ text }: { text: string }) {
   return (
     <div className="py-5 text-center" style={{ color: "var(--ippoo-text-muted)" }}>
       <p style={{ fontSize: "0.82rem", fontWeight: 600 }}>{text}</p>
+    </div>
+  );
+}
+
+function SalaireSection({ uid, token, profile, onChanged }: { uid: string; token: string; profile: any; onChanged: () => void | Promise<void> }) {
+  const current = SALARY_RULES.find((r) => r.id === profile?.salary_range_id);
+  const [selected, setSelected] = useState(profile?.salary_range_id ?? "");
+  const [busy, setBusy] = useState(false);
+  const preview = SALARY_RULES.find((r) => r.id === selected);
+
+  async function save() {
+    if (!selected || busy) return;
+    setBusy(true);
+    try {
+      await agentApi.updateClientProfile(token, uid, { salary_range_id: selected });
+      toast.success("Grille salariale mise à jour");
+      await onChanged();
+    } catch (e: any) {
+      toast.error(e?.message ?? "Erreur");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  const justifLabel: Record<string, string> = {
+    upload: "Justificatif uploadé",
+    pending: "En attente de validation",
+    agent: "Défini par l'agent",
+    admin: "Défini par l'administration",
+  };
+
+  return (
+    <div className="rounded-3xl p-4 space-y-3" style={{ background: "var(--surface-card)", border: "1px solid var(--line-hairline)" }}>
+      <div className="flex items-center gap-2 pb-2.5" style={{ borderBottom: "1px solid var(--line-hairline)" }}>
+        <div className="w-7 h-7 rounded-lg flex items-center justify-center" style={{ background: "rgba(22,178,106,0.12)", color: "#0B6E4F" }}>
+          <Banknote className="w-3.5 h-3.5" />
+        </div>
+        <h2 style={{ fontSize: "0.92rem", fontWeight: 800 }}>Grille salariale</h2>
+        {current && (
+          <span className="ml-auto px-2 py-0.5 rounded-full" style={{ background: "rgba(22,178,106,0.12)", color: "#0B6E4F", fontSize: "0.68rem", fontWeight: 800 }}>
+            Définie
+          </span>
+        )}
+      </div>
+
+      {/* Tranche actuelle */}
+      {current ? (
+        <div className="rounded-xl px-4 py-3" style={{ background: "rgba(22,178,106,0.07)", border: "1px solid rgba(22,178,106,0.2)" }}>
+          <p style={{ fontSize: "0.72rem", fontWeight: 800, color: "#0B6E4F", letterSpacing: "0.06em" }}>TRANCHE ACTUELLE</p>
+          <p className="mt-0.5" style={{ fontSize: "0.95rem", fontWeight: 800 }}>{current.label}</p>
+          <p style={{ fontSize: "0.78rem", color: "#555" }}>{fmtXOF(current.daily_contribution)}/jour · {fmtXOF(current.cycle_amount)}/31 j</p>
+          {profile?.salaryJustifMethod && (
+            <p className="mt-1" style={{ fontSize: "0.7rem", color: "#888" }}>
+              Source : {justifLabel[profile.salaryJustifMethod] ?? profile.salaryJustifMethod}
+            </p>
+          )}
+        </div>
+      ) : (
+        <p style={{ fontSize: "0.82rem", color: "var(--ippoo-text-muted)" }}>Aucune tranche définie pour ce client.</p>
+      )}
+
+      {/* Sélecteur */}
+      <div className="space-y-2">
+        <p style={{ fontSize: "0.78rem", fontWeight: 700 }}>Modifier / définir la tranche</p>
+        <div className="relative">
+          <select
+            value={selected}
+            onChange={(e) => setSelected(e.target.value)}
+            className="w-full appearance-none px-3 py-2.5 pr-8 rounded-xl border text-sm"
+            style={{ border: "1px solid var(--line-hairline)", background: "var(--surface-app)", fontSize: "0.83rem" }}
+          >
+            <option value="">— Choisir une tranche —</option>
+            {SALARY_RULES.map((r) => (
+              <option key={r.id} value={r.id}>{r.label} — {fmtXOF(r.daily_contribution)}/j</option>
+            ))}
+          </select>
+          <ChevronDown className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5" style={{ color: "var(--ippoo-text-muted)" }} />
+        </div>
+
+        {preview && selected !== profile?.salary_range_id && (
+          <div className="rounded-xl px-3 py-2.5" style={{ background: "rgba(42,107,255,0.06)", border: "1px solid rgba(42,107,255,0.18)" }}>
+            <p style={{ fontSize: "0.75rem", fontWeight: 700, color: "#2A6BFF" }}>Aperçu après modification</p>
+            <p style={{ fontSize: "0.82rem", fontWeight: 800, marginTop: 2 }}>{fmtXOF(preview.daily_contribution)}<span style={{ fontWeight: 500, fontSize: "0.73rem" }}>/jour</span> · {fmtXOF(preview.cycle_amount)}<span style={{ fontWeight: 500, fontSize: "0.73rem" }}>/31 j</span></p>
+          </div>
+        )}
+
+        <button
+          type="button"
+          onClick={save}
+          disabled={!selected || selected === profile?.salary_range_id || busy}
+          className="w-full flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl text-white transition-all active:scale-[0.98] disabled:opacity-40"
+          style={{ background: "#0B6E4F", fontSize: "0.82rem", fontWeight: 800 }}
+        >
+          {busy ? <RefreshCw className="w-4 h-4 animate-spin" /> : <CheckCircle2 className="w-4 h-4" />}
+          Appliquer la tranche
+        </button>
+      </div>
     </div>
   );
 }
